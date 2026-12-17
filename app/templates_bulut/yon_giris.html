@@ -1,0 +1,7 @@
+{% extends '_taban.html' %}{% block baslik %}Yönetim{% endblock %}{% block icerik %}
+<h1>Yönetim</h1>
+{% if not kurulu %}<div class="mesaj hata">Yönetici hesabı yok. Sunucuda şunu çalıştırın: <b>python scripts/isletmeler.py yonetici</b></div>{% endif %}
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Kullanıcı adı</label><input name="kullanici" required autocapitalize="none" autofocus><label>Şifre</label><input type="password" name="sifre" required>
+<br><button class="btn">Giriş</button></form>
+{% endblock %}

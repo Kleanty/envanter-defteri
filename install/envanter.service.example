@@ -1,0 +1,28 @@
+# systemd servisi şablonu. kurulum.sh bunu SENİN kullanıcı adın ve klasörünle otomatik üretir.
+[Unit]
+Description=Envanter - stok ve yedek parça yönetimi
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=6
+
+[Service]
+Type=simple
+User=KULLANICI
+# USB etiket yazıcısına yazabilmek için 'lp' grubu
+SupplementaryGroups=lp
+WorkingDirectory=DIZIN
+EnvironmentFile=-DIZIN/.env
+ExecStart=DIZIN/venv/bin/python DIZIN/scripts/calistir.py
+Restart=on-failure
+RestartSec=10
+# Geçersiz ayar (çıkış kodu 78): yeniden deneme yapma
+RestartPreventExitStatus=78
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=DIZIN/data
+
+[Install]
+WantedBy=multi-user.target

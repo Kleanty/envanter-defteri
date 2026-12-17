@@ -1,0 +1,16 @@
+# Her alt adres (firma.alanadi.com) ve ana alan adı için https sertifikasını Caddy kendisi alır ve yeniler.
+# Sertifika yalnızca uygulamanın "bu adres bizim mi?" sorusuna evet dediği adresler için alınır (kötüye kullanımı önler).
+{
+	email {$ACME_EPOSTA}
+	on_demand_tls {
+		ask http://envanter:8000/_ask
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode gzip
+	reverse_proxy envanter:8000
+}

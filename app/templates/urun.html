@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block icerik %}
+<div class="kart">
+ <div class="sat"><h1 style="margin:0">{{ u['name'] }}</h1>{% if not u['active'] %}<span class="rozet bitti">Pasif</span>{% endif %}</div>
+ <div class="alt">{{ u['sku'] }}{% if u['brand'] %} · {{ u['brand'] }}{% endif %}</div>
+ <p class="buyuk" style="margin:10px 0 0;color:{{ 'var(--hata)' if toplam<=0 else 'var(--yazi)' }}">{{ toplam|miktar }} <span class="alt">{{ birim|lower }}</span></p>
+ {% if u['min_milli'] is not none and toplam <= u['min_milli'] %}<p style="text-align:center;margin:0"><span class="rozet az">Asgari stok: {{ u['min_milli']|miktar }}</span></p>{% endif %}
+</div>
+{% if u['active'] %}<div class="iki"><a class="btn" href="{{ url_for('stok_islem', yon='giris', urun=u['id']) }}">+ Giriş</a><a class="btn ikinci" href="{{ url_for('stok_islem', yon='cikis', urun=u['id']) }}">− Çıkış</a></div>{% endif %}
+<h2>Konumlar</h2>
+{% for s in stoklar %}<div class="kart sat"><div><span class="ad">{{ s['code'] }}</span>{% if s['name'] and s['name']!=s['code'] %} <span class="alt">{{ s['name'] }}</span>{% endif %}</div><b>{{ s['qty_milli']|miktar }}</b></div>
+{% else %}<div class="kart alt">Stokta yok.</div>{% endfor %}
+<h2>Fiyat</h2>
+<div class="kart"><table><tr><td>Alış (KDV hariç)</td><td class="s">{{ u['buy_price']|para }}</td></tr>
+<tr><td>Ortalama maliyet</td><td class="s">{{ u['avg_cost']|para }}</td></tr>
+<tr><td>Satış (KDV dahil, %{{ (u['tax_bp']/100)|round|int }})</td><td class="s">{{ u['sell_price']|para }}</td></tr></table></div>
+<h2>Kodlar</h2>
+<div class="kart"><table>{% for k in kodlar %}<tr><td class="alt">{{ k['kind'] }}</td><td>{{ k['code'] }}</td><td class="s">{% if k['kind']!='sistem' %}<form method="post" action="{{ url_for('urun_kod_sil', pid=u['id'], kid=k['id']) }}" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="sil">sil</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<details><summary>Kod ekle</summary>
+<form method="post" action="{{ url_for('urun_kod', pid=u['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<select name="tur"><option value="barkod">Barkod (EAN/UPC)</option><option value="mpn">Üretici parça no</option><option value="oem">OEM no</option><option value="muadil">Muadil no</option></select>
+<label>Kod</label><input name="kod" required><br><button class="btn">Ekle</button></form></details></div>
+{% if u['notes'] %}<h2>Not</h2><div class="kart">{{ u['notes'] }}</div>{% endif %}
+<h2>Son hareketler</h2>
+{% for m in hareketler %}<div class="kart"><div class="sat"><div><div class="ad">{{ m['type']|turad }} · {{ m['lcode'] }}</div><div class="alt">{{ m['ts']|zaman }} · {{ m['username'] or '-' }}{% if m['note'] %} · {{ m['note'] }}{% endif %}</div></div>
+<div style="text-align:right"><span class="{{ 'art' if m['delta_milli']>0 else 'eks' }}">{{ '+' if m['delta_milli']>0 }}{{ m['delta_milli']|miktar }}</span><div class="alt">→ {{ m['after_milli']|miktar }}</div></div></div>
+{% if m['type']!='iptal' and m['id'] not in iptal_edilen %}<form method="post" action="{{ url_for('hareket_iptal', hid=m['id']) }}" onsubmit="return confirm('Bu hareket iptal edilsin mi? Ters kayıt yazılır.')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="don" value="{{ url_for('urun_detay', pid=u['id']) }}"><button class="sil">İptal et</button></form>
+{% elif m['id'] in iptal_edilen %}<span class="alt">iptal edildi</span>{% endif %}</div>
+{% else %}<div class="kart alt">Hareket yok.</div>{% endfor %}
+<div class="iki" style="margin-top:14px"><a class="btn ikinci" href="{{ url_for('urun_duzenle', pid=u['id']) }}">Düzenle</a>
+<a class="btn ikinci" href="{{ url_for('etiket_sayfa', tur='urun', nid=u['id']) }}">Etiket bas</a>
+<form method="post" action="{{ url_for('urun_durum', pid=u['id']) }}" onsubmit="return confirm('{{ 'Ürün geri alınsın mı?' if not u['active'] else 'Ürün pasife alınsın mı?' }}')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn {{ 'ikinci' if not u['active'] else 'tehlike' }}">{{ 'Geri al' if not u['active'] else 'Sil (pasife al)' }}</button></form></div>
+{% endblock %}

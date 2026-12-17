@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Konumlar</h1>
+{% for k in tum %}<div class="kart sat" id="k{{ k['id'] }}"><div><span class="ad">{{ k['code'] }}</span> <span class="alt">{{ k['kind'] }}{% if k['name'] and k['name']!=k['code'] %} · {{ k['name'] }}{% endif %}</span></div><span class="alt">{{ k['cesit'] }} çeşit · <a href="{{ url_for('etiket_sayfa', tur='konum', nid=k['id']) }}">etiket</a></span></div>{% endfor %}
+{% if g.user['role']=='yonetici' %}
+<details><summary>Raf / bölüm ekle</summary>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Kod (örn. A01 veya A01-02)</label><input name="kod" required>
+<label>Bağlı olduğu konum</label><select name="ust"><option value="">(en üst)</option>{% for k in tum %}<option value="{{ k['id'] }}">{{ k['code'] }}</option>{% endfor %}</select>
+<label>Tür</label><select name="tur"><option value="raf">Raf</option><option value="bolme">Bölme</option><option value="depo">Depo</option></select>
+<br><button class="btn">Ekle</button></form></details>
+<p class="alt">Tek konum varken stok ekranlarında konum sorulmaz. Raf ekleyince sorulmaya başlar. Stoğu olan bir konumun altına bölüm eklenemez; önce stok taşınmalı.</p>
+{% endif %}
+{% endblock %}

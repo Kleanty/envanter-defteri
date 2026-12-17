@@ -1,0 +1,9 @@
+{% macro satir(p, git='') %}
+<a class="kart link" href="{{ url_for('stok_islem', yon=git, urun=p['id']) if git in ('giris','cikis') else url_for('urun_detay', pid=p['id']) }}">
+  <div class="sat"><div><div class="ad">{{ p['name'] }}</div><div class="alt">{{ p['sku'] }}{% if p['brand'] %} · {{ p['brand'] }}{% endif %}</div></div>
+  <div style="text-align:right">
+    {% if p['toplam'] <= 0 %}<span class="rozet bitti">Yok</span>
+    {% elif p['min_milli'] is not none and p['toplam'] <= p['min_milli'] %}<span class="rozet az">{{ p['toplam']|miktar }} · az</span>
+    {% else %}<span class="rozet ok">{{ p['toplam']|miktar }}</span>{% endif %}
+  </div></div></a>
+{% endmacro %}

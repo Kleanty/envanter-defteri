@@ -1,0 +1,20 @@
+{% extends '_taban.html' %}{% block baslik %}Yönetim{% endblock %}{% block icerik %}
+<style>main{max-width:46rem}.sat form{display:inline}.mini{min-height:34px;padding:4px 10px;font-size:.85rem}</style>
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>Dükkânlar ({{ liste|length }})</h1>
+<form method="post" action="{{ url_for('yon_cikis') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ikinci mini">Çıkış</button></form></div>
+{% if sonuc %}<div class="kart" style="border-left:4px solid #1f5f99"><b>{{ sonuc.ad }}</b> — bunu şimdi iletin, bir daha gösterilmez:
+{% if sonuc.tur == 'belirtec' %}<div class="alt">Köprü belirteci:</div><div style="word-break:break-all;user-select:all"><b>{{ sonuc.belirtec }}</b></div>
+{% else %}<div class="alt">Adres: <b>{{ sonuc.adres }}</b><br>Kullanıcı: <b>{{ sonuc.kullanici }}</b><br>Geçici şifre: <b style="user-select:all">{{ sonuc.sifre }}</b><br>İlk girişte kendi şifresini belirlemesi istenir.</div>{% endif %}</div>{% endif %}
+<details class="kart"><summary><b>Yeni dükkân aç</b></summary>
+<form method="post" action="{{ url_for('yon_yeni') }}" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Dükkân adı</label><input name="ad" required maxlength="80">
+<label>Adres (boş bırakırsanız addan üretilir)</label><input name="slug" maxlength="30" autocapitalize="none" placeholder="orn. kardeslerdoz">
+<label>Yönetici kullanıcı adı</label><input name="kullanici" placeholder="yonetici" autocapitalize="none">
+<br><button class="btn">Oluştur ve geçici şifre ver</button></form></details>
+{% for r in liste %}<div class="kart"><div class="sat"><div><div class="ad">{{ r.ad }} {% if not r.aktif %}<span class="rozet az">kapalı</span>{% endif %}</div>
+<div class="alt"><a href="{{ adres(r.slug) }}" target="_blank" rel="noopener">{{ r.slug }}</a> · açılış {{ r.olusturma }} · {{ r.urun if r.urun is not none else '-' }} ürün · {{ (r.boyut/1024)|int }} KB{% if r.son %} · son hareket {{ r.son[:10] }}{% endif %}</div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+{% for islem, ad, onay in [('sifre','Şifre sıfırla','Yöneticiye yeni geçici şifre verilsin mi? Eskisi geçersiz olur.'),('belirtec','Köprü anahtarı üret','Yeni anahtar üretilince eski köprü bağlantısı kesilir. Devam?'),('kapat' if r.aktif else 'ac','Kapat' if r.aktif else 'Aç','Dükkân kapatılsın mı? Veriler silinmez, girişler durur.' if r.aktif else '')] %}
+<form method="post" action="{{ url_for('yon_islem', slug=r.slug, islem=islem) }}" {% if onay %}onsubmit="return confirm('{{ onay }}')"{% endif %}><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ikinci mini">{{ ad }}</button></form>{% endfor %}</div></div>
+{% else %}<div class="kart alt">Henüz dükkân yok.</div>{% endfor %}
+{% endblock %}

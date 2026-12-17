@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Ayarlar</h1><form method="post"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<div class="kart"><h2 style="margin-top:0">Stok</h2>
+<label style="display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--yazi)"><input type="checkbox" name="negatif" value="1" style="width:auto;min-height:0" {{ 'checked' if a['negatif_stok']=='1' }}> Eksi stoğa izin ver</label>
+<p class="alt">Kapalıyken eldeki stoktan fazlası çıkarılamaz (önerilen).</p></div>
+<div class="kart"><h2 style="margin-top:0">Etiket ve QR</h2>
+<label>Sunucu adresi (QR bu adresi içerir)</label><input name="taban_adres" value="{{ a['taban_adres'] }}" placeholder="{{ onerilen }}">
+<p class="alt">Boşsa etiket basılırken tarayıcıdaki adres kullanılır ({{ onerilen }}). QR bir kez basılınca adres değişirse eski etiketler açılmaz; sabit bir adres veya IP verin.</p>
+<div class="iki"><div><label>Etiket eni (mm)</label><input name="etiket_en" value="{{ a['etiket_en'] }}" inputmode="decimal"></div><div><label>Etiket boyu (mm)</label><input name="etiket_boy" value="{{ a['etiket_boy'] }}" inputmode="decimal"></div></div>
+<div class="iki"><div><label>Etiket arası boşluk (mm)</label><input name="etiket_bosluk" value="{{ a['etiket_bosluk'] }}" inputmode="decimal"></div>
+<div><label>Yazıcı çözünürlüğü</label><select name="etiket_dpi"><option value="203" {{ 'selected' if a['etiket_dpi']=='203' }}>203 dpi</option><option value="300" {{ 'selected' if a['etiket_dpi']=='300' }}>300 dpi</option></select></div></div>
+{% if kurulumdan %}<p class="mesaj ok" style="margin:0 0 8px">Yazıcı kurulumda seçildi ({{ a['yazici_tur'] }}: {{ a['yazici_ad'] }}). Değiştirmek için kurulum menüsünden «Yazıcı seç» yapın.</p>{% endif %}
+<label>Yazıcı bağlantısı</label><select name="yazici_tur"><option value="yok" {{ 'selected' if a['yazici_tur']=='yok' }}>Yok (yalnızca dosya indir)</option><option value="kopru" {{ 'selected' if a['yazici_tur']=='kopru' }}>Tezgâh bilgisayarındaki köprü programı (USB / Bluetooth)</option>{% if not bulut %}<option value="windows" {{ 'selected' if a['yazici_tur']=='windows' }}>Windows yazıcısı (USB, sürücülü)</option><option value="usb" {{ 'selected' if a['yazici_tur']=='usb' }}>Doğrudan USB (pyusb, kimlik ile)</option><option value="seri" {{ 'selected' if a['yazici_tur']=='seri' }}>Bluetooth / seri port (COM5 gibi)</option><option value="aygit" {{ 'selected' if a['yazici_tur']=='aygit' }}>Linux aygıt yolu (/dev/usb/lp0)</option>{% endif %}</select>
+{% if not bulut %}<label>Yazıcı adı / USB kimliği / aygıt yolu</label><input name="yazici_ad" value="{{ a['yazici_ad'] }}" placeholder="Windows: yazıcının tam adı · USB: 2d37:82c5 · Linux: /dev/usb/lp0">
+{% if win %}<p class="alt">Windows'ta görünen yazıcılar: {{ win|join(', ') }}</p>{% endif %}{% if aygitlar %}<p class="alt">Bulunan aygıtlar: {{ aygitlar|join(', ') }}</p>{% endif %}{% endif %}
+<label>Etiket kipi</label><select name="etiket_mod"><option value="yerel" {{ 'selected' if a['etiket_mod']!='resim' }}>Yerel TSPL (Servis Defteri gibi; Türkçe harfler ASCII olur)</option><option value="resim" {{ 'selected' if a['etiket_mod']=='resim' }}>Resim (Türkçe harfli; donanımda denenmedi)</option></select>
+<div class="iki"><div><label>Sağa kaydır (nokta, 8 = 1 mm)</label><input name="etiket_x" value="{{ a['etiket_x'] }}" inputmode="numeric"></div><div><label>Aşağı kaydır (nokta)</label><input name="etiket_y" value="{{ a['etiket_y'] }}" inputmode="numeric"></div></div>
+<label>Koyuluk (1–15)</label><input name="etiket_yogunluk" value="{{ a['etiket_yogunluk'] }}" inputmode="numeric">
+<label style="display:flex;gap:10px;align-items:center;font-size:1rem;color:var(--yazi)"><input type="checkbox" name="etiket_ters" value="1" style="width:auto;min-height:0" {{ 'checked' if a['etiket_ters']=='1' }}> Yalnızca resim kipinde: baskı tersse işaretleyin</label>
+<p class="alt">XP-DT325B ile henüz denenmedi (Servis Defteri'ndeki yöntem XP-470B'de çalışıyor). İlk etiketi bastığınızda boyut, boşluk ve kaydırmayı buradan düzeltin.</p></div>
+<button class="btn">Kaydet</button></form>
+<div class="kart" id="kopru"><h2 style="margin-top:0">Etiket köprüsü</h2>
+{% if kopru.yeni %}<div class="mesaj ok">Köprü belirteci (yalnız şimdi gösterilir, bir yere kaydedin):<br><b style="word-break:break-all;user-select:all">{{ kopru.yeni }}</b></div>{% endif %}
+<div class="alt">Yazıcı tezgâhtaki bilgisayara bağlıdır; orada çalışan küçük program (<b>scripts/kopru.py</b>) buraya bağlanıp sıradaki etiketi alır ve yazıcıya gönderir. Modem ayarı gerekmez.</div>
+<p>Durum: {% if not kopru.var %}<b>belirteç yok</b>{% elif kopru.son is none %}<b>hiç bağlanmadı</b>{% elif kopru.son < 30 %}<b style="color:var(--ok,#1a7f37)">bağlı</b> ({{ kopru.son }} sn önce){% else %}<b>bağlı değil</b> (son görülme {{ (kopru.son/60)|int }} dk önce){% endif %} · bekleyen etiket: {{ kopru.bekleyen }}</p>
+{% for h in kopru.hatalar %}<div class="alt">Son hata: {{ h.title }} — {{ h.message }}</div>{% endfor %}
+<div class="alt">Köprü kurulumunda sorulacaklar: sunucu adresi <b>{{ kopru.adres }}</b> ve belirteç.</div>
+<form method="post" action="{{ url_for('kopru_belirteci_yeni') }}" onsubmit="return confirm('{{ 'Yeni belirteç üretilince eski köprü bağlantısı kesilir. Devam?' if kopru.var else 'Belirteç üretilsin mi?' }}')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><br><button class="btn ikinci">{{ 'Yeni belirteç üret' if kopru.var else 'Belirteç üret' }}</button></form></div>
+{% endblock %}

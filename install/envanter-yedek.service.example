@@ -1,0 +1,9 @@
+[Unit]
+Description=Envanter - veritabanı yedeği
+
+[Service]
+Type=oneshot
+User=KULLANICI
+WorkingDirectory=DIZIN
+EnvironmentFile=-DIZIN/.env
+ExecStart=DIZIN/venv/bin/python DIZIN/scripts/yedek.py --duzenli

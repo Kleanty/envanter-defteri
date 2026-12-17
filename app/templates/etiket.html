@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Etiket · {{ kod }}</h1>
+{% if hata %}<div class="mesaj hata">{{ hata }}</div>{% else %}
+<div class="kart" style="text-align:center"><img src="{{ url_for('etiket_png', tur=tur, nid=nid) }}" alt="Etiket önizleme" style="max-width:100%;border:1px solid var(--cizgi)">
+<p class="alt" style="margin:8px 0 0">Önizleme yaklaşık görünümdür (yerel kipte yazıcının kendi yazı tipleri biraz farklıdır). QR içeriği: {{ adres }}</p></div>
+{% if taban_bos %}<div class="mesaj" style="background:var(--uyaribg);color:var(--uyari)">Sunucu adresi ayarlanmamış; QR şu an tarayıcıdaki adresi içeriyor. Basmadan önce <a href="{{ url_for('ayarlar') }}">Ayarlar</a>'dan sabit adres verin.</div>{% endif %}
+<form method="post" action="{{ url_for('etiket_yazdir', tur=tur, nid=nid) }}" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Kaç etiket?</label><input name="adet" value="1" inputmode="numeric" class="buyuk">
+{% if yazici != 'yok' %}<br><button class="btn">Yazıcıya gönder</button>{% endif %}</form>
+<a class="btn ikinci" href="#" onclick="this.href='{{ url_for('etiket_prn', tur=tur, nid=nid) }}?adet='+document.querySelector('[name=adet]').value">Yazıcı dosyasını indir (.prn)</a>
+{% if yazici == 'yok' %}<p class="alt">Yazıcı bağlantısı seçilmemiş: <a href="{{ url_for('ayarlar') }}">Ayarlar</a>.</p>{% endif %}
+{% endif %}
+<a class="btn ikinci" style="margin-top:10px" href="{{ url_for('urun_detay', pid=nid) if tur=='urun' else url_for('konumlar') }}">Geri</a>
+{% endblock %}

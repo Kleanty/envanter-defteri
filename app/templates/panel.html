@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% from '_urun_satir.html' import satir %}{% block icerik %}
+<a class="btn" href="{{ url_for('islem_sec') }}">+ Stok işlemi</a><br>
+<div class="say">
+  <a class="kart" href="{{ url_for('urunler') }}"><b>{{ urun_say }}</b><span>Ürün</span></a>
+  <a class="kart" href="#kritik"><b style="color:{{ 'var(--hata)' if kritik_say else 'var(--ok)' }}">{{ kritik_say }}</b><span>Kritik stok{% if biten %} ({{ biten }} bitti){% endif %}</span></a>
+</div>
+<h2 id="kritik">Kritik stok</h2>
+{% for p in kritik %}{{ satir(p) }}{% else %}<div class="kart alt">{% if urun_say %}Kritik ürün yok.{% else %}Henüz ürün yok. <a href="{{ url_for('urun_yeni') }}">İlk ürünü ekleyin</a>.{% endif %}</div>{% endfor %}
+{% if kritik_say > 8 %}<p class="alt">İlk 8 gösteriliyor.</p>{% endif %}
+<h2>Son hareketler</h2>
+{% for m in son %}<div class="kart sat"><div><div class="ad">{{ m['pname'] }}</div><div class="alt">{{ m['type']|turad }} · {{ m['lcode'] }} · {{ m['ts']|zaman }}</div></div>
+<span class="{{ 'art' if m['delta_milli']>0 else 'eks' }}">{{ '+' if m['delta_milli']>0 }}{{ m['delta_milli']|miktar }}</span></div>
+{% else %}<div class="kart alt">Henüz hareket yok.</div>{% endfor %}
+{% endblock %}

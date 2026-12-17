@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% block icerik %}
+{% set f = form if form else {} %}
+<h1>{{ o['name'] }}</h1>
+<div class="alt">{{ {'acik':'Devam ediyor','onaylandi':'Onaylandı','iptal':'İptal edildi'}[o['status']] }} · <a href="{{ url_for('sayimlar') }}">Tüm sayımlar</a></div>
+{% if o['status']=='acik' %}
+{% if not u %}
+<form method="get" class="kart"><label>Ürünü okutun veya yazın</label><input name="q" value="{{ q }}" autofocus autocomplete="off" placeholder="Barkod, kod veya ürün adı"><br><button class="btn">Bul</button></form>
+{% for a in adaylar %}<a class="kart sat link" href="{{ url_for('sayim', sid=o['id'], urun=a['id']) }}"><div><div class="ad">{{ a['name'] }}</div><div class="alt">{{ a['sku'] }}</div></div></a>{% else %}{% if q %}<div class="kart alt">Bulunamadı.</div>{% endif %}{% endfor %}
+{% else %}
+<div class="kart"><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }}</div>
+{% for s in mevcut %}<div class="alt">Defterde {{ s['code'] }}: {{ s['qty_milli']|miktar }}</div>{% endfor %}
+<a href="{{ url_for('sayim', sid=o['id']) }}" class="alt">Başka ürün seç</a></div>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="urun" value="{{ u['id'] }}">
+<label>Rafta saydığınız miktar</label><input name="sayilan" class="buyuk" inputmode="decimal" required autofocus autocomplete="off" value="{{ f.get('sayilan','') }}">
+{% if konumlar|length > 1 %}<label>Konum</label><select name="konum">{% for k in konumlar %}<option value="{{ k['id'] }}" {{ 'selected' if (f.get('konum')|string == k['id']|string) or (not f.get('konum') and mevcut and mevcut[0]['lid']==k['id']) }}>{{ k['code'] }}</option>{% endfor %}</select>{% endif %}
+<br><button class="btn">Kaydet</button></form>
+{% endif %}
+{% endif %}
+<h2>Sayılanlar ({{ satirlar|length }})</h2>
+{% for l in satirlar %}<div class="kart sat"><div><div class="ad">{{ l['name'] }}</div><div class="alt">{{ l['konum'] }} · defterde {{ l['expected_milli']|miktar }} · sayılan {{ l['counted_milli']|miktar }}</div></div>
+{% set fark = l['counted_milli'] - l['expected_milli'] %}<span class="rozet {{ 'ok' if fark==0 else 'az' }}">{{ 'Tamam' if fark==0 else ('%+g'|format(fark/1000)) }}</span></div>
+{% else %}<div class="kart alt">Henüz sayılan ürün yok.</div>{% endfor %}
+{% if o['status']=='acik' and g.user['role']=='yonetici' and satirlar %}
+<form method="post" class="kart" onsubmit="return confirm('Sayım onaylanınca farklar stoğa işlenir. Emin misiniz?')"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<div class="alt">Onaylayınca yalnız sayılan ürünlerin farkı düzeltilir; sayılmayanlara dokunulmaz.</div><br>
+<button class="btn" name="islem" value="onayla">Sayımı onayla</button>
+<button class="btn ikinci" name="islem" value="iptal" style="margin-top:8px">Sayımı iptal et</button></form>
+{% elif o['status']=='acik' %}<div class="kart alt">Sayımı yalnız yönetici onaylayabilir.</div>{% endif %}
+{% endblock %}

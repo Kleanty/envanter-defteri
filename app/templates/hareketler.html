@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Hareketler</h1>
+<form method="get"><select name="tur" onchange="this.form.submit()"><option value="">Tüm türler</option>{% for k, ad in turlar.items() %}<option value="{{ k }}" {{ 'selected' if tur==k }}>{{ ad }}</option>{% endfor %}</select></form><br>
+{% for m in satirlar %}<div class="kart"><div class="sat"><div><a class="ad" href="{{ url_for('urun_detay', pid=m['product_id']) }}">{{ m['pname'] }}</a><div class="alt">{{ m['type']|turad }} · {{ m['lcode'] }} · {{ m['ts']|zaman }} · {{ m['username'] or '-' }}{% if m['unit_price'] is not none %} · {{ para_alan(m['unit_price']) }} ₺{% endif %}</div>{% if m['note'] %}<div class="alt">{{ m['note'] }}</div>{% endif %}</div>
+<div style="text-align:right"><span class="{{ 'art' if m['delta_milli']>0 else 'eks' }}">{{ '+' if m['delta_milli']>0 }}{{ m['delta_milli']|miktar }}</span><div class="alt">→ {{ m['after_milli']|miktar }}</div></div></div>
+{% if m['type']!='iptal' and m['id'] not in iptal_edilen %}<form method="post" action="{{ url_for('hareket_iptal', hid=m['id']) }}" onsubmit="return confirm('Bu hareket iptal edilsin mi? Ters kayıt yazılır.')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="sil">İptal et</button></form>{% elif m['id'] in iptal_edilen %}<span class="alt">iptal edildi</span>{% endif %}</div>
+{% else %}<div class="kart alt">Hareket yok.</div>{% endfor %}
+<div class="iki">{% if sayfa>1 %}<a class="btn ikinci" href="{{ url_for('hareketler', s=sayfa-1, tur=tur) }}">← Yeni</a>{% else %}<span></span>{% endif %}{% if daha %}<a class="btn ikinci" href="{{ url_for('hareketler', s=sayfa+1, tur=tur) }}">Eski →</a>{% endif %}</div>
+{% endblock %}

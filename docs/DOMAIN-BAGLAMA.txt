@@ -1,0 +1,16 @@
+ENVANTER - ALAN ADINI (alanadiniz.com) BAGLAMA   (isteğe bağlı)
+=================================================================
+Amac: telefonlar ve etiketlerdeki QR kod, dukkan Wi-Fi'si disindan da https://alanadiniz.com adresinden acilsin.
+Hosting gerekmez; dukkandaki bilgisayar sunucu olur, Cloudflare (ucretsiz) adresi ona baglar.
+DIKKAT: Envanter'i internete acmak, stok ve fiyat verisini giris sifresinin arkasinda internete acmak demektir.
+Guclu sifre kullan; giris denemeleri 5 hatadan sonra gecici kilitlenir. Gerek yoksa ACMA: dukkan ici ag yeterli.
+
+ADIM 1 - Cloudflare'e domain'i ekle: cloudflare.com -> ucretsiz hesap -> "Add a site" -> alanadiniz.com -> Free plan.
+  Domain'i aldigin firmada nameserver'lari Cloudflare'in verdigi ikisiyle degistir. Cloudflare'de "Active" yazana kadar bekle.
+ADIM 2 - Tunel olustur (DUKKANDAKI bilgisayarda): Zero Trust -> Networks -> Tunnels -> Create a tunnel -> Cloudflared -> Windows.
+  Ekrandaki komutu yonetici PowerShell'e yapistir (ya da ENVANTER.bat > Alan adi bagla'da yapistir). Tunel "HEALTHY" olsun.
+ADIM 3 - Public hostname: Domain = alanadiniz.com, Service = HTTP, URL = localhost:8000. Kaydet.
+ADIM 4 - ENVANTER.bat > Alan adi bagla (Linux: ./envanter domain): site acildiktan SONRA ENVANTER_ADRES=https://alanadiniz.com yazilir.
+  Once yazarsan o arada basilan etiketlerin QR'i acilmayan adrese gider. Site acilmazsa program adresi YAZMAZ.
+  Adres https oldugunda oturum cerezi "Secure" olur.
+SORUN: Cloudflare 502/1033 -> uygulama calismiyor (menu: Yeniden baslat). "Ulasilamiyor" -> bilgisayar kapali/uykuda veya tunel HEALTHY degil.

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Rapor</h1>
+<form method="get" class="kart"><div class="iki"><div><label>Başlangıç</label><input type="date" name="bas" value="{{ bas }}"></div><div><label>Bitiş</label><input type="date" name="bit" value="{{ bit }}"></div></div>
+<br><button class="btn">Göster</button>
+<div class="alt" style="margin-top:8px"><a href="{{ url_for('rapor', bas=bugun, bit=bugun) }}">Bugün</a> · <a href="{{ url_for('rapor', bas=bugun.replace(day=1), bit=bugun) }}">Bu ay</a> · <a href="{{ url_for('rapor', bas=bugun - timedelta(days=29), bit=bugun) }}">Son 30 gün</a></div></form>
+
+<h2>Satış özeti</h2>
+<div class="kart">
+<div class="sat"><span>Ciro (KDV dahil)</span><b>{{ toplam['brut']|tl }}</b></div>
+<div class="sat"><span>Ciro (KDV hariç)</span><b>{{ toplam['net_ciro']|tl }}</b></div>
+<div class="sat"><span>Maliyet</span><b>{{ toplam['maliyet']|tl }}</b></div>
+<div class="sat"><span>Brüt kâr</span><b>{{ toplam['kar']|tl }}</b></div>
+<div class="alt">İadeler düşüldü, iptal edilen satışlar sayılmadı. Kâr = KDV hariç ciro − satış anındaki ortalama maliyet.</div>
+{% if toplam['maliyetsiz'] %}<div class="mesaj hata">{{ toplam['maliyetsiz']|int }} satışın maliyeti bilinmiyor (üründe alış fiyatı girilmemiş); bunlar kârı olduğundan yüksek gösterir.</div>{% endif %}
+{% if fiyatsiz %}<div class="mesaj hata">{{ fiyatsiz }} satışın fiyatı kayıtlı değil, ciroya katılmadı.</div>{% endif %}
+</div>
+
+<h2>Ürün bazında</h2>
+{% for r in satir %}<a class="kart sat link" href="{{ url_for('urun_detay', pid=r['id']) }}"><div><div class="ad">{{ r['name'] }}</div><div class="alt">{{ (r['adet']|int)|miktar }} adet · kâr {{ (r['net_ciro']-r['maliyet'])|tl }}</div></div><b>{{ r['brut']|tl }}</b></a>
+{% else %}<div class="kart alt">Bu tarihlerde satış yok.</div>{% endfor %}
+
+<h2>Stok değeri (şimdi)</h2>
+<div class="kart"><div class="sat"><span>Alış maliyetiyle</span><b>{{ deger['maliyet']|tl }}</b></div><div class="sat"><span>Satış fiyatıyla (KDV hariç)</span><b>{{ deger['satis']|tl }}</b></div></div>
+
+<h2>Azalan / biten ({{ dusuk|length }})</h2>
+{% for u in dusuk %}<a class="kart sat link" href="{{ url_for('urun_detay', pid=u['id']) }}"><div><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }}{% if u['min_milli'] is not none %} · alt sınır {{ u['min_milli']|miktar }}{% endif %}</div></div><b>{{ u['toplam']|miktar }}</b></a>{% else %}<div class="kart alt">Yok.</div>{% endfor %}
+
+<h2>90 gündür satılmayan</h2>
+{% for u in hareketsiz %}<a class="kart sat link" href="{{ url_for('urun_detay', pid=u['id']) }}"><div><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }} · bağlı para {{ (u['toplam']*u['avg_cost']/1000)|tl }}</div></div><b>{{ u['toplam']|miktar }}</b></a>{% else %}<div class="kart alt">Yok.</div>{% endfor %}
+{% endblock %}

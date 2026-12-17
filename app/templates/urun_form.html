@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block icerik %}
+{% set f = form if form else {} %}
+<h1>{{ 'Ürünü düzenle' if u else 'Yeni ürün' }}</h1>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="_anahtar" value="{{ anahtar }}">
+<label>Ürün adı *</label><input name="name" required autofocus value="{{ f.get('name', u['name'] if u else '') }}">
+<div class="iki"><div><label>Marka</label><input name="brand" value="{{ f.get('brand', (u['brand'] or '') if u else '') }}"></div>
+<div><label>SKU (boşsa otomatik)</label><input name="sku" value="{{ f.get('sku', u['sku'] if u else '') }}"></div></div>
+<div class="iki"><div><label>Alış fiyatı (KDV hariç)</label><input name="buy" inputmode="decimal" value="{{ f.get('buy', para_alan(u['buy_price']) if u else '') }}"></div>
+<div><label>Satış fiyatı (KDV dahil)</label><input name="sell" inputmode="decimal" value="{{ f.get('sell', para_alan(u['sell_price']) if u else '') }}"></div></div>
+<div class="iki"><div><label>KDV %</label><input name="tax" inputmode="decimal" value="{{ f.get('tax', (u['tax_bp']/100)|round|int if u else 20) }}"></div>
+<div><label>Asgari stok (uyarı)</label><input name="min" inputmode="decimal" value="{{ f.get('min', (u['min_milli']|miktar) if u and u['min_milli'] else '') }}"></div></div>
+{% if not u %}
+<div class="iki"><div><label>Mevcut stok</label><input name="ilk" inputmode="decimal" value="{{ f.get('ilk','') }}"></div>
+<div>{% if konumlar|length > 1 %}<label>Konum</label><select name="konum">{% for k in konumlar %}<option value="{{ k['id'] }}" {{ 'selected' if f.get('konum')|string == k['id']|string }}>{{ k['code'] }}</option>{% endfor %}</select>
+{% else %}<input type="hidden" name="konum" value="{{ konumlar[0]['id'] }}">{% endif %}</div></div>
+<details><summary>Barkod ve üretici kodları</summary>
+<label>Barkod (EAN/UPC)</label><input name="barkod" inputmode="numeric" value="{{ f.get('barkod','') }}">
+<label>Üretici parça no (MPN)</label><input name="mpn" value="{{ f.get('mpn','') }}">
+<label>OEM no</label><input name="oem" value="{{ f.get('oem','') }}"></details>
+{% endif %}
+<label>Not</label><textarea name="notes" rows="2">{{ f.get('notes', (u['notes'] or '') if u else '') }}</textarea>
+<br><button class="btn">Kaydet</button></form>
+<a class="btn ikinci" href="{{ url_for('urun_detay', pid=u['id']) if u else url_for('urunler') }}">Vazgeç</a>
+{% endblock %}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block baslik %}Envanter{% endblock %}</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1f5f99">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head><body>
+{% if g.user and not sade %}
+<div class="ust">
+  <form action="{{ url_for('ara') }}" method="get">
+    <input name="q" placeholder="Ürün ara veya barkod okut" value="{{ request.args.get('q','') if request.endpoint=='urunler' else '' }}" autocomplete="off" enterkeyhint="search">
+    <button class="btn ara-btn">Ara</button>
+  </form>
+  <div class="masaustu">
+    <a href="{{ url_for('panel') }}">Panel</a><a href="{{ url_for('urunler') }}">Ürünler</a>
+    <a href="{{ url_for('islem_sec') }}">+ İşlem</a><a href="{{ url_for('hareketler') }}">Hareketler</a>
+    <a href="{{ url_for('konumlar') }}">Konumlar</a><a href="{{ url_for('daha') }}">Daha fazla</a>
+  </div>
+</div>
+{% endif %}
+<div class="sar">
+{% with m = get_flashed_messages(with_categories=true) %}{% for k, t in m %}<div class="mesaj {{ k }}">{{ t }}</div>{% endfor %}{% endwith %}
+{% block icerik %}{% endblock %}
+</div>
+{% if g.user %}
+{% set ep = request.endpoint %}
+<nav class="sekme">
+  <a href="{{ url_for('panel') }}" class="{{ 'on' if ep=='panel' }}"><b>▦</b>Panel</a>
+  <a href="{{ url_for('urunler') }}" class="{{ 'on' if ep in ('urunler','urun_detay','urun_yeni','urun_duzenle') }}"><b>☰</b>Ürünler</a>
+  <a href="{{ url_for('islem_sec') }}" class="arti"><b>+</b>İşlem</a>
+  <a href="{{ url_for('hareketler') }}" class="{{ 'on' if ep=='hareketler' }}"><b>⇅</b>Hareketler</a>
+  <a href="{{ url_for('daha') }}" class="{{ 'on' if ep in ('daha','konumlar','kullanicilar','ayarlar','sifre') }}"><b>⋯</b>Daha fazla</a>
+</nav>
+{% endif %}
+<script>
+document.addEventListener('keydown',function(e){var t=e.target.tagName;
+ if((e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&t!=='SELECT')||e.key==='F2'){var q=document.querySelector('.ust input[name=q]');if(q){e.preventDefault();q.focus();q.select();}}});
+</script>
+</body></html>

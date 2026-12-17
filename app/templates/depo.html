@@ -1,0 +1,26 @@
+{% extends 'base.html' %}{% set sade = True %}{% block baslik %}Tara · Envanter{% endblock %}{% block icerik %}
+<div class="durum"><span id="ag" class="rozet">…</span><span id="kat" class="alt"></span><button id="gonder" class="btn kucuk ikinci" hidden>Gönder</button></div>
+<div id="uyari"></div>
+<div class="kart kamera" id="kameraKart">
+  <video id="video" playsinline muted hidden></video>
+  <p id="kameraMesaj" class="alt" style="margin:0 0 8px">Etiketteki QR veya barkodu okutmak için kamerayı açın.</p>
+  <button id="kameraAc" class="btn">Kamerayı aç</button>
+</div>
+<form id="araForm" autocomplete="off"><input id="ara" placeholder="Barkod okutucu veya ürün adı / kod yazın" inputmode="search" enterkeyhint="search"></form>
+<div id="sonuclar"></div>
+<div id="panel" class="kart" hidden>
+  <div class="ad" id="pAd"></div><div class="alt" id="pAlt"></div><div class="alt" id="pStok"></div>
+  <div class="cip" style="margin-top:10px"><label><input type="radio" name="yon" value="giris"><span>+ Giriş</span></label><label><input type="radio" name="yon" value="cikis" checked><span>− Çıkış</span></label></div>
+  <label>Miktar</label><input id="pMiktar" class="buyuk" inputmode="decimal" autocomplete="off" value="1">
+  <label>Türü</label><div class="cip" id="pTur"></div>
+  <div id="pKonumKutu"><label>Konum</label><select id="pKonum"></select></div>
+  <details><summary>Not ekle</summary><input id="pNot"></details>
+  <br><button id="pKaydet" class="btn">Kaydet</button>
+  <button id="pIptal" class="btn ikinci" style="margin-top:8px">Vazgeç</button>
+</div>
+<h2>Bekleyen işlemler</h2>
+<div id="kuyruk"></div>
+<script>window.DEPO = {giris: {{ giris|tojson }}, cikis: {{ cikis|tojson }}};</script>
+<script src="{{ url_for('static', filename='vendor/zxing_reader.js') }}"></script>
+<script src="{{ url_for('static', filename='depo.js') }}"></script>
+{% endblock %}

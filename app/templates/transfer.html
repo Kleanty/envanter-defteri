@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% block icerik %}
+{% set f = form if form else {} %}
+<h1>Konum değiştir</h1>
+{% if not u %}
+<form method="get" class="kart"><label>Ürünü okutun veya yazın</label><input name="q" value="{{ q }}" autofocus autocomplete="off" placeholder="Barkod, kod veya ürün adı"><br><button class="btn">Bul</button></form>
+{% for a in adaylar %}<a class="kart sat link" href="{{ url_for('transfer', urun=a['id']) }}"><div><div class="ad">{{ a['name'] }}</div><div class="alt">{{ a['sku'] }}</div></div></a>{% else %}{% if q %}<div class="kart alt">Bulunamadı.</div>{% endif %}{% endfor %}
+{% else %}
+<div class="kart"><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }}</div>
+{% for s in stoklar %}<div class="alt">{{ s['code'] }}: {{ s['qty_milli']|miktar }}</div>{% else %}<div class="alt">Hiçbir konumda stok yok.</div>{% endfor %}
+<a href="{{ url_for('transfer') }}" class="alt">Başka ürün seç</a></div>
+{% if konumlar|length < 2 %}<div class="kart alt">Taşımak için en az iki konum gerekir. Önce «Daha fazla → Konumlar»dan ekleyin.</div>
+{% else %}
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="_anahtar" value="{{ anahtar }}"><input type="hidden" name="urun" value="{{ u['id'] }}">
+<label>Nereden</label><select name="kaynak">{% for k in konumlar %}<option value="{{ k['id'] }}" {{ 'selected' if (f.get('kaynak')|string == k['id']|string) or (not f.get('kaynak') and stoklar and stoklar[0]['lid']==k['id']) }}>{{ k['code'] }}</option>{% endfor %}</select>
+<label>Nereye</label><select name="hedef">{% for k in konumlar %}<option value="{{ k['id'] }}" {{ 'selected' if f.get('hedef')|string == k['id']|string }}>{{ k['code'] }}</option>{% endfor %}</select>
+<label>Miktar</label><input name="miktar" class="buyuk" inputmode="decimal" required autocomplete="off" value="{{ f.get('miktar','') }}">
+<details><summary>Not ekle</summary><input name="not" value="{{ f.get('not','') }}"></details>
+<br><button class="btn">Taşı</button></form>
+{% endif %}{% endif %}
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block icerik %}
+{% set f = form if form else {} %}
+<h1>{{ 'Stok girişi' if yon=='giris' else 'Stok çıkışı' }}</h1>
+{% if son %}<form method="post" action="{{ url_for('hareket_iptal', hid=son['id']) }}" class="kart sat"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="don" value="{{ url_for('stok_islem', yon=yon) }}"><span class="alt">Yanlış mı girdiniz?</span><button class="btn ikinci kucuk">Geri al</button></form>{% endif %}
+{% if not u %}
+<form action="{{ url_for('ara') }}" method="get" class="kart"><input type="hidden" name="git" value="{{ yon }}">
+<label>Ürünü okutun veya yazın</label><input name="q" autofocus autocomplete="off" placeholder="Barkod, kod veya ürün adı">
+<br><button class="btn">Bul</button></form>
+{% else %}
+<div class="kart"><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }}</div>
+{% for s in stoklar %}<div class="alt">{{ s['code'] }}: {{ s['qty_milli']|miktar }}</div>{% else %}<div class="alt">Stokta yok</div>{% endfor %}
+<a href="{{ url_for('stok_islem', yon=yon) }}" class="alt">Başka ürün seç</a></div>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="_anahtar" value="{{ anahtar }}"><input type="hidden" name="urun" value="{{ u['id'] }}">
+<label>Miktar</label><input name="miktar" class="buyuk" inputmode="decimal" autofocus required autocomplete="off" value="{{ f.get('miktar','') }}">
+{% if turler|length > 1 %}<label>Türü</label><div class="cip">{% for k, ad in turler %}<label><input type="radio" name="tur" value="{{ k }}" {{ 'checked' if (f.get('tur') == k or (not f.get('tur') and loop.first)) }}><span>{{ ad }}</span></label>{% endfor %}</div>{% endif %}
+{% if konumlar|length > 1 %}<label>Konum</label><select name="konum">{% for k in konumlar %}<option value="{{ k['id'] }}" {{ 'selected' if (f.get('konum')|string == k['id']|string) or (not f.get('konum') and stoklar and stoklar[0]['lid']==k['id']) }}>{{ k['code'] }}</option>{% endfor %}</select>{% endif %}
+<div id="fiyatKutu"><label>Satış fiyatı (KDV dahil, birim)</label><input name="fiyat" inputmode="decimal" autocomplete="off" value="{{ f.get('fiyat', para_alan(u['sell_price'])) }}"></div>
+{% if yon=='giris' %}<div id="maliyetKutu"><label>Birim alış fiyatı (KDV hariç, isteğe bağlı)</label><input name="maliyet" inputmode="decimal" value="{{ f.get('maliyet', para_alan(u['buy_price'])) }}"></div>{% endif %}
+<details><summary>Not ekle</summary><input name="not" value="{{ f.get('not','') }}"></details>
+<br><button class="btn">{{ 'Girişi kaydet' if yon=='giris' else 'Çıkışı kaydet' }}</button></form>
+<script>
+(function(){var f=document.getElementById('fiyatKutu'); if(!f) return; var m=document.getElementById('maliyetKutu');
+function g(){var r=document.querySelector('input[name=tur]:checked'); return r?r.value:document.querySelector('input[name=tur]')?null:'{{ turler[0][0] }}';}
+function u(){var t=g()||'{{ turler[0][0] }}'; f.hidden=!(t==='satis'||t==='iade'); if(m) m.hidden=(t!=='giris');}
+document.querySelectorAll('input[name=tur]').forEach(function(x){x.addEventListener('change',u)}); u();})();
+</script>
+{% endif %}
+{% endblock %}

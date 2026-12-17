@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Şifre değiştir</h1><form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Mevcut şifre</label><input name="eski" type="password" required><label>Yeni şifre</label><input name="yeni" type="password" required><br><button class="btn">Değiştir</button></form>
+{% endblock %}

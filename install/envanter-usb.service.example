@@ -1,0 +1,8 @@
+[Unit]
+Description=Envanter - USB yedek belleğine yedek al
+
+[Service]
+Type=oneshot
+EnvironmentFile=-DIZIN/.env
+ExecStart=DIZIN/venv/bin/python DIZIN/scripts/usb_yedek.py --kullanici KULLANICI
+TimeoutStartSec=30min

@@ -1,0 +1,5 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block baslik %}Envanter{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}"><meta name="theme-color" content="#1f5f99">
+<style>main{max-width:34rem;margin:0 auto;padding:24px 16px 60px}h1{font-size:1.7rem;margin:.2em 0 .4em}.alt a{color:inherit}</style></head>
+<body><main>{% with m = get_flashed_messages(with_categories=true) %}{% for k, t in m %}<div class="mesaj {{ k }}">{{ t }}</div>{% endfor %}{% endwith %}
+{% block icerik %}{% endblock %}</main></body></html>

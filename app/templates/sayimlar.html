@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Sayım</h1>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label>Yeni sayım (isteğe bağlı ad)</label><input name="ad" placeholder="Örn: Yıl sonu, Raf A"><br><button class="btn">Sayıma başla</button></form>
+{% for o in liste %}<a class="kart sat link" href="{{ url_for('sayim', sid=o['id']) }}"><div><div class="ad">{{ o['name'] }}</div><div class="alt">{{ o['created_at'][:10] }} · {{ o['satir'] }} satır · {{ {'acik':'devam ediyor','onaylandi':'onaylandı','iptal':'iptal'}[o['status']] }}</div></div></a>{% endfor %}
+{% endblock %}

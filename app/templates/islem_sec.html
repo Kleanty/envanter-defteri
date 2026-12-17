@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Ne yapacaksınız?</h1>
+<a class="btn" href="{{ url_for('depo') }}" style="margin-bottom:10px">Kamerayla tara (telefon)</a>
+<a class="btn ikinci" href="{{ url_for('stok_islem', yon='giris') }}" style="margin-bottom:10px">+ Stok girişi</a>
+<a class="btn ikinci" href="{{ url_for('stok_islem', yon='cikis') }}" style="margin-bottom:10px">− Stok çıkışı</a>
+<a class="btn ikinci" href="{{ url_for('transfer') }}" style="margin-bottom:10px">⇄ Konum değiştir</a>
+<a class="btn ikinci" href="{{ url_for('sayimlar') }}" style="margin-bottom:10px">Sayım yap</a>
+<a class="btn ikinci" href="{{ url_for('urun_yeni') }}">Yeni ürün</a>
+{% endblock %}

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Envanter - Linux günlük kullanım: ./envanter  (menü)  veya  ./envanter durum|baslat|durdur|yeniden|yedek|geri-yukle|sifre|yazici|deneme|log|adres
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+PY=venv/bin/python
+[ -x "$PY" ] || { echo "Kurulum yapılmamış: bash install/kurulum.sh"; exit 1; }
+komut="${1:-}"
+menu() {
+  echo; echo "  ===== ENVANTER ====="
+  echo "   1) Durum        2) Başlat      3) Durdur      4) Yeniden başlat"
+  echo "   5) Yedek al     6) Yedekten geri yükle"
+  echo "   7) Şifre değiştir / kullanıcı ekle"
+  echo "   8) Yazıcı seç   9) Deneme etiketi bas"
+  echo "  10) Kayıt (log)  11) Adres: telefondan nasıl açılır"
+  echo "  12) Google Drive yedeği kur   13) Hata raporu oluştur   14) Alan adı bağla  15) https sertifikası al  16) Bulut etiket köprüsü"
+  echo "   0) Çıkış"; read -r -p "  Seçim: " s
+  case "$s" in 1) komut=durum;; 2) komut=baslat;; 3) komut=durdur;; 4) komut=yeniden;; 5) komut=yedek;; 6) komut=geri-yukle;;
+    7) komut=sifre;; 8) komut=yazici;; 9) komut=deneme;; 10) komut=log;; 11) komut=adres;; 12) komut=drive;; 13) komut=rapor;; 14) komut=domain;; 15) komut=sertifika;; 16) komut=kopru;; 0|"") exit 0;; *) echo "Geçersiz."; komut="";; esac
+}
+calis() {
+  case "$komut" in
+    durum) systemctl --no-pager status envanter.service 2>&1 | head -12;;
+    baslat) sudo systemctl start envanter.service && echo "Başlatıldı.";;
+    durdur) sudo systemctl stop envanter.service && echo "Durduruldu.";;
+    yeniden) sudo systemctl restart envanter.service && echo "Yeniden başlatıldı.";;
+    yedek) $PY scripts/yedek.py;;
+    geri-yukle) echo "Uygulama durduruluyor..."; sudo systemctl stop envanter.service; $PY scripts/geri_yukle.py; sudo systemctl start envanter.service;;
+    sifre) $PY scripts/sifre_ayarla.py;;
+    yazici) $PY scripts/yazicilari_listele.py --sec; [ $? -eq 10 ] && { echo "Kaydedildi; yeniden başlatılıyor."; echo "(Yeni yazıcı için udev izni: bash install/kurulum.sh tekrar çalıştır.)"; sudo systemctl restart envanter.service; };;
+    deneme) $PY scripts/etiket_deneme.py;;
+    drive) $PY scripts/drive_kur.py;;
+    rapor) $PY scripts/hata_raporu.py;;
+    domain) $PY scripts/domain_bagla.py;;
+    kopru) $PY scripts/kopru.py kur && $PY scripts/kopru.py calistir;;
+    sertifika) read -r -p "  Alan adı (örn: alanadiniz.com): " A; $PY scripts/sertifika_al.py "$A" && { echo "Yeniden başlatılıyor."; sudo systemctl restart envanter.service; };;
+    log) journalctl -u envanter.service -n 60 --no-pager 2>/dev/null; tail -n 20 data/hatalar.log 2>/dev/null;;
+    adres) P="$($PY -c 'import sys;sys.path.insert(0,"app");import ortam;print(ortam.env_oku("DINLE_PORT") or 8000)')"; for ip in $(hostname -I); do echo "Telefondan: http://$ip:$P"; done; echo "QR etiketleri için bu adresi uygulamada Ayarlar sayfasına yaz (sabit IP önerilir).";;
+    "") ;;
+    *) echo "Bilinmeyen komut: $komut"; exit 1;;
+  esac
+}
+if [ -n "$komut" ]; then calis; exit; fi
+while true; do komut=""; menu; calis; done

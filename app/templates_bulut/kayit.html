@@ -1,0 +1,17 @@
+{% extends '_taban.html' %}{% block baslik %}Kayıt · Envanter{% endblock %}{% block icerik %}
+<h1>İşletmeni oluştur</h1>
+<form method="post" class="kart" autocomplete="off"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>İşletme adı</label><input name="ad" value="{{ f.get('ad','') }}" required maxlength="80" id="ad">
+<label>Adresin</label>
+<div style="display:flex;align-items:center;gap:6px"><input name="slug" id="slug" value="{{ f.get('slug','') }}" required maxlength="30" pattern="[a-z][a-z0-9\-]{1,28}[a-z0-9]" style="flex:1" autocapitalize="none"><span class="alt">.{{ alanadi }}</span></div>
+<div class="alt">Küçük harf, rakam, tire. Etiketlerdeki QR bu adresi içerir; sonradan değiştirilemez.</div>
+<label>Yönetici kullanıcı adı</label><input name="kullanici" value="{{ f.get('kullanici','') }}" required autocapitalize="none">
+<label>Şifre (en az 6 karakter)</label><input type="password" name="sifre" required minlength="6">
+{% if kodlu %}<label>Davet kodu</label><input name="kod" required>{% endif %}
+<br><button class="btn">Oluştur</button></form>
+<script>
+var ad=document.getElementById('ad'),sl=document.getElementById('slug'),el=false;sl.addEventListener('input',function(){el=true});
+var T={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','İ':'i'};
+ad.addEventListener('input',function(){if(el)return;sl.value=ad.value.toLowerCase().replace(/[çğıöşüİ]/g,function(c){return T[c]}).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30)});
+</script>
+{% endblock %}

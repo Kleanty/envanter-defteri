@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block icerik %}
+<div class="orta"><h1>İlk kurulum</h1><p class="alt">Yönetici hesabını oluşturun. Ana depo otomatik açıldı.</p>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Kullanıcı adı</label><input name="username" required autofocus autocomplete="username">
+<label>Şifre (en az 6 karakter)</label><input name="password" type="password" required autocomplete="new-password">
+<br><button class="btn">Kurulumu tamamla</button></form></div>{% endblock %}

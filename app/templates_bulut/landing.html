@@ -1,0 +1,9 @@
+{% extends '_taban.html' %}{% block icerik %}
+<h1>Envanter</h1>
+<p>Yedek parça ve stok takibi. Telefondan ya da bilgisayardan: parçayı okut, giriş veya çıkış yap, etiketini bas.</p>
+<div class="kart">
+<div class="alt">• QR/barkodla ürün bulma, telefonda kamerayla okuma<br>• İnternet yokken de işlem: telefonda bekler, ağ gelince gönderilir<br>• Konum, sayım, rapor (ciro, kâr, azalanlar), Excel'den ürün aktarma<br>• Her işletmenin verisi ayrı ve diğerlerinden yalıtılmıştır</div>
+</div>
+{% if acik %}<a class="btn" href="{{ url_for('kayit_ol') }}">İşletmeni oluştur</a>{% else %}<div class="kart alt">Hesaplar yönetici tarafından açılır. Dükkânını açtırmak için bize ulaş.</div>{% endif %}
+<p class="alt">Zaten hesabın varsa işletmenin adresine git (örn. <b>firmaadi.{{ alanadi }}</b>).</p>
+{% endblock %}

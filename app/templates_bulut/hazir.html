@@ -1,0 +1,6 @@
+{% extends '_taban.html' %}{% block icerik %}
+<h1>Hazır</h1>
+<div class="kart"><div class="ad">{{ ad }}</div><div class="alt">Adresin: <b>{{ adres }}</b><br>Kullanıcı adın: <b>{{ kullanici }}</b></div></div>
+<a class="btn" href="{{ adres }}/giris">Giriş yap</a>
+<p class="alt">Telefonda bu adresi açıp ana ekrana ekleyebilirsin. Etiket yazıcısı için Ayarlar'dan «köprü» kurulumuna bak.</p>
+{% endblock %}

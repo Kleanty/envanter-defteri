@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block icerik %}
+<div class="sat"><h1>{{ 'Silinenler' if durum=='pasif' else 'Ürünler' }}</h1>
+{% if durum!='pasif' %}<a class="btn kucuk" href="{{ url_for('urun_yeni') }}">+ Yeni ürün</a>{% endif %}</div>
+{% if q %}<p class="alt">"{{ q }}" için {{ liste|length }} sonuç</p>{% endif %}
+{% if liste %}<div class="kart tablo"><table>
+<tr><th>Ürün</th><th class="gm">Marka</th><th class="s gm">Satış</th><th class="s">Stok</th></tr>
+{% for p in liste %}{% set hedef = url_for('stok_islem', yon=git, urun=p['id']) if git in ('giris','cikis') else url_for('urun_detay', pid=p['id']) %}
+<tr class="tik" onclick="location.href='{{ hedef }}'"><td><a class="ad" href="{{ hedef }}">{{ p['name'] }}</a><div class="alt">{{ p['sku'] }}</div></td>
+<td class="gm">{{ p['brand'] or '' }}</td><td class="s gm">{{ p['sell_price']|para }}</td>
+<td class="s">{% if p['toplam'] <= 0 %}<span class="rozet bitti">Yok</span>{% elif p['min_milli'] is not none and p['toplam'] <= p['min_milli'] %}<span class="rozet az">{{ p['toplam']|miktar }} · az</span>{% else %}<span class="rozet ok">{{ p['toplam']|miktar }}</span>{% endif %}</td></tr>
+{% endfor %}</table></div>
+{% else %}<div class="kart">{% if q %}Bulunamadı. <a href="{{ url_for('urun_yeni') }}">Yeni ürün olarak ekle</a>{% else %}Ürün yok.{% endif %}</div>{% endif %}
+<p class="alt" style="text-align:center">{% if durum=='pasif' %}<a href="{{ url_for('urunler') }}">Aktif ürünlere dön</a>{% else %}<a href="{{ url_for('urunler', durum='pasif') }}">Silinenler</a>{% endif %}</p>
+{% endblock %}

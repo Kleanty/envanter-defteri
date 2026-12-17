@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Kullanıcılar</h1>
+{% for u in liste %}<div class="kart sat"><div><span class="ad">{{ u['username'] }}</span> <span class="rozet">{{ u['role'] }}</span>{% if not u['active'] %} <span class="rozet bitti">kapalı</span>{% endif %}</div>
+{% if u['id']!=g.user['id'] %}<form method="post" action="{{ url_for('kullanici_durum', uid=u['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="sil" style="color:var(--ana)">{{ 'Aç' if not u['active'] else 'Kapat' }}</button></form>{% endif %}</div>{% endfor %}
+<details><summary>Kullanıcı ekle</summary><form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Kullanıcı adı</label><input name="username" required><label>Şifre (en az 6)</label><input name="password" type="password" required>
+<label>Rol</label><select name="role"><option value="personel">Personel</option><option value="yonetici">Yönetici</option></select><br><button class="btn">Ekle</button></form></details>
+{% endblock %}

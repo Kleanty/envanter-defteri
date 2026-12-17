@@ -1,0 +1,3 @@
+# Yalnızca testler için: etiketteki QR/barkodun gerçekten okunduğunu doğrular.
+zxing-cpp
+numpy

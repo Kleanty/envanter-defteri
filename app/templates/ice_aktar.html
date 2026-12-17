@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Ürünleri dosyadan aktar</h1>
+{% if sonuc %}
+<div class="kart"><b>{{ sonuc[0] }} ürün eklendi.</b>{% if sonuc[1] %} {{ sonuc[1]|length }} satır eklenmedi:{% endif %}</div>
+{% for no, h in sonuc[1] %}<div class="kart alt">Satır {{ no }}: {{ h }}</div>{% endfor %}
+<a class="btn" href="{{ url_for('urunler') }}">Ürünlere git</a>
+{% elif onizle %}
+{% set gecerli = onizle|rejectattr('1')|list|length %}
+<div class="kart">{{ onizle|length }} satır okundu: <b>{{ gecerli }}</b> eklenebilir{% if onizle|length - gecerli %}, {{ onizle|length - gecerli }} atlanacak{% endif %}.</div>
+{% if bilinmeyen %}<div class="mesaj hata">Tanınmayan sütunlar yok sayıldı: {{ bilinmeyen|join(', ') }}</div>{% endif %}
+{% for s, sorun in onizle[:30] %}<div class="kart sat {{ 'hatali' if sorun }}"><div><div class="ad">{{ s['v'].get('name') or '(adsız)' }}</div><div class="alt">satır {{ s['no'] }} · {{ s['v'].get('sku','') }} · miktar {{ s['v'].get('qty','') or '0' }} · {{ s['v'].get('konum','') }}{% if sorun %} · <b>{{ sorun }}</b>{% endif %}</div></div></div>{% endfor %}
+{% if onizle|length > 30 %}<div class="alt">… ve {{ onizle|length - 30 }} satır daha.</div>{% endif %}
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="adim" value="uygula"><textarea name="metin" hidden>{{ metin }}</textarea>
+<button class="btn" {{ 'disabled' if not gecerli }}>{{ gecerli }} ürünü ekle</button></form>
+<a href="{{ url_for('ice_aktar') }}" class="alt">Vazgeç</a>
+{% else %}
+<form method="post" enctype="multipart/form-data" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>CSV dosyası (Excel'den «CSV» olarak kaydedin)</label><input type="file" name="dosya" accept=".csv,.txt" required>
+<div class="alt" style="margin-top:8px">İlk satır başlık olmalı. Zorunlu sütun yalnız <b>Ad</b>. Diğerleri: Kod, Marka, Barkod, OEM, MPN, Muadil, Alış, Satış, KDV, Miktar, Konum, Alt sınır. Birden fazla OEM/MPN/muadil için <b>|</b> ile ayırın. Miktar yazılan ürünlerde Konum gerekir (tek konum varsa boş bırakılabilir). Alış KDV hariç, Satış KDV dahil yazılır. Mevcut kodla aynı satırlar eklenmez; önce ne yapacağı gösterilir, sonra onaylarsınız.</div>
+<br><button class="btn">Dosyayı kontrol et</button></form>
+<a class="kart link" href="{{ url_for('ice_aktar_ornek') }}">Örnek dosyayı indir</a>
+{% endif %}
+{% endblock %}

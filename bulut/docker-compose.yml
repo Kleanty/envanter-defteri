@@ -1,0 +1,43 @@
+# Kullanım:  cp .env.example .env  →  .env'i düzenle  →  docker compose up -d --build
+services:
+  envanter:
+    build:
+      context: ..
+      dockerfile: bulut/Dockerfile
+    restart: unless-stopped
+    environment:
+      BULUT_ALANADI: ${BULUT_ALANADI:?BULUT_ALANADI gerekli}
+      BULUT_HTTPS: "1"
+      BULUT_PROXY: "1"
+      BULUT_KAYIT_ACIK: "0"
+    volumes:
+      - ./veri:/veri
+    expose:
+      - "8000"            # yalnızca Caddy erişir; dışarı AÇILMAZ (X-Forwarded-* başlıklarına güvenildiği için)
+
+  yedek:
+    build:
+      context: ..
+      dockerfile: bulut/Dockerfile
+    restart: unless-stopped
+    environment:
+      BULUT_VERI: /veri
+    volumes:
+      - ./veri:/veri
+    command: ["sh", "-c", "while true; do python scripts/bulut_yedek.py --sakla 30; sleep 86400; done"]
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [envanter]
+    environment:
+      ACME_EPOSTA: ${ACME_EPOSTA:?ACME_EPOSTA gerekli}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_veri:/data
+volumes:
+  caddy_veri:

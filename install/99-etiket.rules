@@ -1,0 +1,8 @@
+# USB etiket yazıcısı için izin kuralları (kurulum.sh bunu /etc/udev/rules.d/ altına kopyalar ve seçilen yazıcının
+# VID:PID satırını ekler). Kurulumdan sonra yazıcıyı çıkarıp tekrar tak.
+
+# Çekirdek /dev/usb/lp0 oluşturuyorsa: sabit ad (/dev/etiket) + lp grubuna yazma izni
+SUBSYSTEM=="usbmisc", KERNEL=="lp*", SYMLINK+="etiket", GROUP="lp", MODE="0660"
+
+# Yazıcı sınıfı (07) arayüzü olan USB cihazlar: uygulama pyusb ile doğrudan yazabilsin
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:07????:*", GROUP="lp", MODE="0660"
