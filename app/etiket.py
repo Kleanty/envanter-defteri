@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
 
-VARSAYILAN = {'etiket_en': '50', 'etiket_boy': '30', 'etiket_bosluk': '2.5', 'etiket_dpi': '203',
+VARSAYILAN = {'etiket_en': '58', 'etiket_boy': '40', 'etiket_bosluk': '3', 'etiket_dpi': '203',
               'etiket_ters': '0', 'taban_adres': '', 'yazici_tur': 'yok', 'yazici_ad': '',
               'etiket_mod': 'yerel', 'etiket_x': '0', 'etiket_y': '0', 'etiket_yogunluk': '8'}
 
@@ -53,17 +53,24 @@ def _sar(cizici, metin, font, genislik, en_cok_satir):
     return satirlar
 
 
-def etiket_ciz(kod, baslik, alt, url, en_mm=50, boy_mm=30, dpi=203):
+def _olcek(boy_mm):
+    """Tasarım 30 mm yükseklik için çizildi; daha yüksek etikette QR ve barkod büyür (en çok 1,35 kat)."""
+    return max(1.0, min(float(boy_mm) / 30.0, 1.35))
+
+
+def etiket_ciz(kod, baslik, alt, url, en_mm=58, boy_mm=40, dpi=203):
     """Dönüş: PIL '1' resmi (beyaz=1, siyah=0). Ölçüler mm olarak tasarlanır, noktaya çevrilir."""
     nokta = dpi / 25.4
     px = lambda mm: int(round(mm * nokta))
     W, H = px(en_mm), px(boy_mm)
     r = Image.new('1', (W, H), 1)
     d = ImageDraw.Draw(r)
+    ol = _olcek(boy_mm)
+    Q = 12.5 * ol
     # QR
     mat = qr_matris(url)
     n = len(mat)
-    mod = max(2, int(px(12.5) // n))
+    mod = max(2, int(px(Q) // n))
     qx, qy = px(2.5), px(2.5)
     for y, satir in enumerate(mat):
         for x, v in enumerate(satir):
@@ -98,7 +105,7 @@ def etiket_ciz(kod, baslik, alt, url, en_mm=50, boy_mm=30, dpi=203):
     X = max(2, int(round(0.25 * nokta)))
     gen_bar = len(bm) * X
     bx = max(px(2.5), (W - gen_bar) // 2)
-    by, bh = px(17.5), px(7)
+    by, bh = px(5 + Q), px(7 * ol)
     if bx + gen_bar > W - px(1):
         raise ValueError('Etiket Code 128 için çok dar.')
     for i, v in enumerate(bm):
@@ -147,7 +154,7 @@ def ascii_ad(s, uzun=60):
 YAZI = {'3': (16, 24), '2': (12, 20), '1': (8, 12)}
 
 
-def tspl_yerel(kod, baslik, alt, url, en_mm=50, boy_mm=30, bosluk=2, dpi=203, adet=1, xo=0, yo=0, yogunluk=8):
+def tspl_yerel(kod, baslik, alt, url, en_mm=58, boy_mm=40, bosluk=3, dpi=203, adet=1, xo=0, yo=0, yogunluk=8):
     """Yazıcının kendi QRCODE/BARCODE/TEXT komutları (Servis Defteri'nde donanımda çalışan yol).
     QR sürümünü yazıcı seçer; en kötü durum (29×29) hesaba katılır ki taşmasın."""
     en_mm, boy_mm, bosluk, dpi = float(en_mm), float(boy_mm), float(bosluk), int(dpi)
@@ -158,7 +165,9 @@ def tspl_yerel(kod, baslik, alt, url, en_mm=50, boy_mm=30, bosluk=2, dpi=203, ad
     k = []
     k += ['SIZE %s mm,%s mm' % (g(en_mm), g(boy_mm)), 'GAP %s mm,0 mm' % g(bosluk), 'DIRECTION 1', 'REFERENCE 0,0',
           'DENSITY %d' % min(max(int(yogunluk), 1), 15), 'SPEED 4', 'CLS']
-    hucre = max(2, px(12.5) // 29)
+    ol = _olcek(boy_mm)
+    Q = 12.5 * ol
+    hucre = max(2, px(Q) // 29)
     url_t = re.sub(r'[^\x21-\x7e]|"', '', url)
     k.append('QRCODE %d,%d,L,%d,A,0,"%s"' % (px(2.5) + xo, px(2.5) + yo, hucre, url_t))
     nx = max(px(2.5) + 29 * hucre + px(1.5), px(17))
@@ -178,9 +187,9 @@ def tspl_yerel(kod, baslik, alt, url, en_mm=50, boy_mm=30, bosluk=2, dpi=203, ad
     bm = code128_modul(kod)
     X = max(2, int(round(0.25 * nokta)))
     bx = max(px(2.5), (W - len(bm) * X) // 2)
-    k.append('BARCODE %d,%d,"128",%d,0,0,%d,%d,"%s"' % (bx + xo, px(17.5) + yo, px(7), X, X, kod))
+    k.append('BARCODE %d,%d,"128",%d,0,0,%d,%d,"%s"' % (bx + xo, px(5 + Q) + yo, px(7 * ol), X, X, kod))
     at = ascii_ad(alt or kod, 24)
-    k.append('TEXT %d,%d,"2",0,1,1,"%s"' % (max((W - len(at) * 12) // 2, 0) + xo, px(17.5) + px(7) + px(0.8) + yo, at))
+    k.append('TEXT %d,%d,"2",0,1,1,"%s"' % (max((W - len(at) * 12) // 2, 0) + xo, px(5 + Q) + px(7 * ol) + px(0.8) + yo, at))
     k.append('PRINT 1,%d' % adet)
     return ('\r\n'.join(k) + '\r\n').encode('ascii', 'replace')
 

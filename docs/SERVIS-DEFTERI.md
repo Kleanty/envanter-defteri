@@ -33,7 +33,7 @@ Satış engellenmez. Fiş «bildirilemedi» işaretlenir; **Fişler → Yeniden 
 4. Aynı yerde, servise verilen parçalar için hangi **fiyat listesinin** (perakende/usta/toptan) kullanılacağı seçilir.
 
 ## Yazıcı
-İki program da etiketi TSPL yazıcıya basar ama **boyutları farklıdır** (Servis Defteri 58×40 mm, Envanter 50×30 mm). Tek yazıcıya ikisini birden basacaksanız ikisinde de aynı etiket boyutu ayarlanmalı; aksi halde rulo ile ayar tutmaz. İki ayrı yazıcı kullanmak en sorunsuzu.
+İki program da **58×40 mm, 3 mm aralıklı** etiket kullanır (Envanter'in varsayılanı Servis Defteri'ne uyarlandı), yani **tek yazıcıya aynı rulo** ile ikisi de basabilir. Envanter'i daha önce 50×30 ile kurduysanız Ayarlar'dan etiket boyunu 58×40, aralığı 3 yapın ve yazıcıyı bir kez rulo ölçümüne (kalibrasyon) alın. Etiket tasarımı yüksekliğe göre QR ve barkodu büyütür; QR ve Code128 okunurluğu görüntü üzerinde doğrulandı, **gerçek yazıcıda baskı henüz denenmedi.**
 
 ## Denendi mi?
 Envanter'den gerçek bir Servis Defteri uygulamasına (yüklenen 1.1.0 sürümü) karşı uçtan uca denendi: bağlantı testi, plakaya bağlanma ve kalemlerin iş emrinde görünmesi, kayıtsız plakada «Karar bekleyen», iptal belgesi, yanlış anahtar. **Henüz denenmedi:** iki programın aynı Windows bilgisayarda birlikte kurulumu ve ağ üzerindeki gerçek kullanım.

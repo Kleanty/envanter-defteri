@@ -18,7 +18,7 @@ def main():
     g = lambda k: (c.execute('SELECT value FROM settings WHERE key=?', (k,)).fetchone() or [None])[0] if c else None
     d = lambda k: g(k) or etiket.VARSAYILAN[k]
     adres = etiket.qr_adresi(d('taban_adres') or 'http://BILGISAYAR-IP:8000', 'P0000001')
-    veri = etiket.tspl_yerel('P0000001', 'DENEME ETIKETI 50x30', 'P0000001', adres, d('etiket_en'), d('etiket_boy'),
+    veri = etiket.tspl_yerel('P0000001', 'DENEME ETIKETI 58x40', 'P0000001', adres, d('etiket_en'), d('etiket_boy'),
                              d('etiket_bosluk'), d('etiket_dpi'), 1, int(d('etiket_x')), int(d('etiket_y')),
                              int(d('etiket_yogunluk')))
     ok, mesaj = yazici.gonder(veri, tur, ad)

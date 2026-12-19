@@ -258,7 +258,7 @@ class Etiket(Temel):
         r = self.post('/etiket/urun/1/yazdir', {'adet': '2'})
         self.assertIn('gönderildi', r.get_data(as_text=True))
         veri = open(aygit, 'rb').read()
-        self.assertTrue(veri.startswith(b'SIZE 50 mm,30 mm'))
+        self.assertTrue(veri.startswith(b'SIZE 58 mm,40 mm'))
         self.assertIn(b'QRCODE', veri)
         self.assertIn(b'BARCODE', veri)
         self.assertTrue(veri.rstrip().endswith(b'PRINT 1,2'))
@@ -270,7 +270,7 @@ class Etiket(Temel):
         import etiket
         v = etiket.tspl_yerel('P0000001', 'Şanzıman yağı ığüşöç 75W-80', 'SKU-1',
                               etiket.qr_adresi('http://10.0.0.5:8000', 'P0000001')).decode('ascii')
-        self.assertIn('QRCODE 20,20,L,3,A,0,"HTTP://10.0.0.5:8000/P/P0000001"', v)
+        self.assertIn('QRCODE 20,20,L,4,A,0,"HTTP://10.0.0.5:8000/P/P0000001"', v)
         self.assertIn('BARCODE ', v)
         self.assertIn('Sanziman yagi', v)
         self.assertIn('igusoc 75W-80', v)
@@ -280,7 +280,7 @@ class Etiket(Temel):
         self.kur_ve_gir()
         self.urun(ilk='1')
         self.post('/ayarlar', {'etiket_mod': 'resim'})
-        self.assertIn(b'BITMAP 0,0,50,240,0,', self.c.get('/etiket/urun/1.prn').data)
+        self.assertIn(b'BITMAP 0,0,58,320,0,', self.c.get('/etiket/urun/1.prn').data)
 
     def test_etiketteki_kodlar_okunur(self):
         import numpy as np

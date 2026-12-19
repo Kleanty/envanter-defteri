@@ -15,7 +15,7 @@ Tezgâhtaki bir Windows bilgisayarda ya da Linux/Raspberry Pi'de çalışır; ab
 
 Yedek parça gibi çok kalemli stokta asıl dert **"şu parçadan kaç tane var, nerede?"** sorusudur. Envanter Defteri bunu az tıklamayla çözer:
 
-- Ürüne **QR + barkodlu etiket** basılır (50×30 mm); etiket rafa/ürüne yapışır.
+- Ürüne **QR + barkodlu etiket** basılır (58×40 mm; Servis Defteri ile aynı rulo); etiket rafa/ürüne yapışır.
 - Tezgâhta barkod okutucuyla, depoda **telefonun kamerasıyla** okutulur; giriş/çıkış birkaç dokunuşla yapılır.
 - Her stok değişikliği silinmez bir **hareket defterine** yazılır; hata varsa işlem silinmez, **ters kayıtla iptal** edilir.
 - Telefon **internet yokken de** çalışır; işlemler sıraya alınır, bağlantı gelince eşitlenir.
@@ -46,7 +46,7 @@ Görüntüler örnek (uydurma) verilerle alındı.
 - **Servis Defteri köprüsü:** servise verilen parçalar plakadaki açık iş emrine otomatik bildirilir → [docs/SERVIS-DEFTERI.md](docs/SERVIS-DEFTERI.md).
 - **Maliyet:** hareketli ağırlıklı ortalama; alış KDV hariç, satış KDV dahil. Eksiye düşme varsayılan kapalı.
 - **Raporlar (yönetici):** ciro, maliyet, brüt kâr, ürün bazında özet, stok değeri, azalan/biten, 90 gündür satılmayanlar.
-- **Etiket:** QR (kalıcı adres), Code128 barkod, Türkçe karakter; TSPL ile Xprinter XP-DT325B hedeflenir; yazıcı yoksa PNG/.prn indirilir.
+- **Etiket:** 58×40 mm (Servis Defteri ile ortak rulo; boyut Ayarlar'dan değişir), QR (kalıcı adres), Code128 barkod, Türkçe karakter; TSPL ile Xprinter XP-DT325B hedeflenir; yazıcı yoksa PNG/.prn indirilir.
 - **Telefon (PWA, `/depo`):** uygulama içi kamera tarayıcı, çevrimdışı katalog ve işlem sırası. Kamera için https gerekir ([KURULUM](docs/KURULUM.md#telefondan-kullanım)).
 - **CSV içe aktarma:** Türkçe başlıklar, UTF-8/Windows-1254, satır satır hata raporu.
 - **Kullanıcılar:** yönetici/personel, zorunlu şifre değişimi, CSRF koruması, giriş denemesi sınırı.

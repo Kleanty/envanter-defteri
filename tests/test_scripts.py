@@ -114,7 +114,7 @@ class Betik(unittest.TestCase):
         self.assertIn('gönderildi', r.stdout, r.stderr)
         v = open(aygit, 'rb').read()
         self.assertIn(b'QRCODE', v)
-        self.assertIn(b'GAP 2.5 mm,0 mm', v)
+        self.assertIn(b'GAP 3 mm,0 mm', v)
         r = self.calistir(os.path.join(S, 'etiket_deneme.py'))               # yazıcı seçilmemiş
         self.assertEqual(r.returncode, 2)
 
