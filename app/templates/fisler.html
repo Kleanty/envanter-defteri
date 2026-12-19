@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Fişler</h1>
+<form method="get" class="iki" style="align-items:end"><div><label style="margin-top:0">Tür</label><select name="tur" onchange="this.form.submit()"><option value="">Hepsi</option><option value="tezgah" {{ 'selected' if tur=='tezgah' }}>Tezgâh</option><option value="servis" {{ 'selected' if tur=='servis' }}>Servis</option></select></div><div><label style="margin-top:0">Plaka</label><input name="plaka" value="{{ plaka }}" placeholder="34ABC123"></div></form><br>
+{% if bekleyen %}<form method="post" action="{{ url_for('fisler_bekleyen_gonder') }}" class="kart sat"><input type="hidden" name="_csrf" value="{{ csrf() }}"><span>{{ bekleyen }} servis fişi Servis Defteri'ne bildirilemedi.</span><button class="btn kucuk">Yeniden dene</button></form>{% endif %}
+{% for f in kayitlar %}<a class="kart link" href="{{ url_for('fis_detay', sid=f['id']) }}"><div class="sat"><div><div class="ad">{{ f['no'] }}{% if f['kind']=='servis' %} · {{ f['plate'] }}{% elif f['musteri'] %} · {{ f['musteri'] }}{% endif %}</div>
+<div class="alt">{{ f['created_at']|zaman }} · {{ f['kalem'] }} kalem{% if f['payment']=='veresiye' %} · veresiye{% endif %}</div></div>
+<div style="text-align:right"><div class="ad">{{ f['total']|para }}</div>{% if f['status']=='iptal' %}<span class="rozet bitti">iptal</span>{% elif f['kind']=='servis' %}{% if f['sd_status']=='eslesti' %}<span class="rozet ok">iş emrinde</span>{% elif f['sd_status']=='beklemede' %}<span class="rozet az">onay bekliyor</span>{% else %}<span class="rozet bitti">bildirilmedi</span>{% endif %}{% endif %}</div></div></a>
+{% else %}<div class="kart alt">Fiş yok.</div>{% endfor %}
+<a class="btn" href="{{ url_for('satis_sepeti') }}">+ Yeni satış</a>
+{% endblock %}

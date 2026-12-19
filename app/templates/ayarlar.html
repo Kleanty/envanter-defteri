@@ -26,4 +26,11 @@
 {% for h in kopru.hatalar %}<div class="alt">Son hata: {{ h.title }} — {{ h.message }}</div>{% endfor %}
 <div class="alt">Köprü kurulumunda sorulacaklar: sunucu adresi <b>{{ kopru.adres }}</b> ve belirteç.</div>
 <form method="post" action="{{ url_for('kopru_belirteci_yeni') }}" onsubmit="return confirm('{{ 'Yeni belirteç üretilince eski köprü bağlantısı kesilir. Devam?' if kopru.var else 'Belirteç üretilsin mi?' }}')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><br><button class="btn ikinci">{{ 'Yeni belirteç üret' if kopru.var else 'Belirteç üret' }}</button></form></div>
+<div class="kart" id="sd"><h2 style="margin-top:0">Servis Defteri bağlantısı</h2>
+<div class="alt">Servis fişindeki parçalar, plakadaki açık iş emrine Servis Defteri'nin kendi API'siyle bildirilir. Servis Defteri'nde <b>ENTEGRASYON_API_ANAHTARI</b> dolu olmalı; aynı yerel ağdaysanız ve adres <b>http</b> ise onun .env dosyasına <b>ENTEGRASYON_HTTPS_ZORUNLU=0</b> da yazın.</div>
+<form method="post" action="{{ url_for('ayar_servis_defteri') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<label>Servis Defteri adresi</label><input name="sd_adres" value="{{ sd.adres }}" placeholder="http://192.168.1.20:5000">
+<label>API anahtarı {% if sd.anahtar_var %}<span class="rozet ok">kayıtlı</span>{% endif %}</label><input name="sd_anahtar" type="password" autocomplete="off" placeholder="{{ 'Değiştirmek için yeni anahtarı yazın' if sd.anahtar_var else 'Servis Defteri .env: ENTEGRASYON_API_ANAHTARI' }}">
+<label>Servise verilen parçalarda fiyat listesi</label><select name="servis_liste">{% for k, ad in seviyeler %}<option value="{{ k }}" {{ 'selected' if servis_liste==k }}>{{ ad }}</option>{% endfor %}</select>
+<br><button class="btn">Kaydet ve dene</button>{% if sd.adres %}<button class="btn tehlike" name="kaldir" value="1" style="margin-top:10px" onclick="return confirm('Bağlantı kaldırılsın mı?')">Bağlantıyı kaldır</button>{% endif %}</form></div>
 {% endblock %}

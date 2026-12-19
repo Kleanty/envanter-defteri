@@ -22,6 +22,9 @@
 <h2>Stok değeri (şimdi)</h2>
 <div class="kart"><div class="sat"><span>Alış maliyetiyle</span><b>{{ deger['maliyet']|tl }}</b></div><div class="sat"><span>Satış fiyatıyla (KDV hariç)</span><b>{{ deger['satis']|tl }}</b></div></div>
 
+{% if alacak %}<h2>Müşteri alacakları</h2><a class="kart sat link" href="{{ url_for('musteriler') }}"><span>Veresiye toplamı</span><b class="eks">{{ alacak|para }}</b></a>{% endif %}
+{% if dusuk_marj %}<h2>Düşük marjlı fiyatlar ({{ dusuk_marj|length }})</h2><div class="alt">Perakende fiyat, ortalama maliyetin (KDV hariç) %15'inden az kâr bırakıyor veya zarar ettiriyor.</div>
+{% for u in dusuk_marj %}<a class="kart sat link" href="{{ url_for('urun_duzenle', pid=u['id']) }}"><div><div class="ad">{{ u['name'] }}</div><div class="alt">maliyet {{ u['avg_cost']|para }} · satış (KDV hariç) {{ u['net']|tl }}</div></div><b class="{{ 'eks' if u['net']<u['avg_cost'] else '' }}">%{{ ((u['net']/u['avg_cost']-1)*100)|round|int }}</b></a>{% endfor %}{% endif %}
 <h2>Azalan / biten ({{ dusuk|length }})</h2>
 {% for u in dusuk %}<a class="kart sat link" href="{{ url_for('urun_detay', pid=u['id']) }}"><div><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }}{% if u['min_milli'] is not none %} · alt sınır {{ u['min_milli']|miktar }}{% endif %}</div></div><b>{{ u['toplam']|miktar }}</b></a>{% else %}<div class="kart alt">Yok.</div>{% endfor %}
 

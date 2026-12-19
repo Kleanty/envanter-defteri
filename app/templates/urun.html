@@ -19,6 +19,18 @@
 <form method="post" action="{{ url_for('urun_kod', pid=u['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
 <select name="tur"><option value="barkod">Barkod (EAN/UPC)</option><option value="mpn">Üretici parça no</option><option value="oem">OEM no</option><option value="muadil">Muadil no</option></select>
 <label>Kod</label><input name="kod" required><br><button class="btn">Ekle</button></form></details></div>
+<h2>Tedarikçi</h2>
+<form method="post" action="{{ url_for('urun_tedarikci', pid=u['id']) }}" class="kart sat"><input type="hidden" name="_csrf" value="{{ csrf() }}"><select name="tedarikci"><option value="">—</option>{% for t in tedarikciler %}<option value="{{ t['id'] }}" {{ 'selected' if u['supplier_id']==t['id'] }}>{{ t['name'] }}</option>{% endfor %}</select><button class="btn kucuk ikinci">Kaydet</button></form>
+<h2>Muadil ürünler</h2>
+{% for m in muadiller %}<a class="kart link" href="{{ url_for('urun_detay', pid=m['id']) }}"><div class="sat"><div><div class="ad">{{ m['name'] }}</div><div class="alt">{{ m['sku'] }}{% if m['brand'] %} · {{ m['brand'] }}{% endif %} · {{ m['sell_price']|para }}</div></div>{% if m['toplam']>0 %}<span class="rozet ok">{{ m['toplam']|miktar }}</span>{% else %}<span class="rozet bitti">Yok</span>{% endif %}</div></a>
+{% else %}<div class="kart alt">Muadil tanımlı değil.</div>{% endfor %}
+<div class="iki"><a class="btn ikinci kucuk" href="{{ url_for('urun_muadil', pid=u['id']) }}">+ Muadil ekle</a>{% if muadiller %}<form method="post" action="{{ url_for('urun_muadil', pid=u['id']) }}" onsubmit="return confirm('Bu ürün muadil grubundan çıkarılsın mı?')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="eylem" value="cikar"><button class="btn tehlike kucuk">Gruptan çıkar</button></form>{% endif %}</div>
+<h2>Uyumlu araçlar</h2>
+<div class="kart"><table>{% for v in uyumlar %}<tr><td>{{ v['make'] }} {{ v['model'] }}{% if v['year_from'] or v['year_to'] %} <span class="alt">{{ v['year_from'] or '…' }}–{{ v['year_to'] or '…' }}</span>{% endif %}{% if v['engine_type'] %} <span class="alt">{{ v['engine_type'] }}</span>{% endif %}</td><td class="s"><form method="post" action="{{ url_for('urun_uyum_sil', pid=u['id'], vid=v['id']) }}" style="display:inline"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="sil">sil</button></form></td></tr>{% else %}<tr><td class="alt">Uyumlu araç girilmemiş.</td></tr>{% endfor %}</table>
+<details><summary>Uyumlu araç ekle</summary><form method="post" action="{{ url_for('urun_uyum', pid=u['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+<div class="iki"><div><label>Marka</label><input name="marka" required></div><div><label>Model</label><input name="model" required></div></div>
+<div class="iki"><div><label>Yıl (başlangıç)</label><input name="yil_bas" inputmode="numeric"></div><div><label>Yıl (bitiş)</label><input name="yil_son" inputmode="numeric"></div></div>
+<label>Motor (isteğe bağlı)</label><input name="motor" placeholder="1.5 dCi"><br><button class="btn">Ekle</button></form></details></div>
 {% if u['notes'] %}<h2>Not</h2><div class="kart">{{ u['notes'] }}</div>{% endif %}
 <h2>Son hareketler</h2>
 {% for m in hareketler %}<div class="kart"><div class="sat"><div><div class="ad">{{ m['type']|turad }} · {{ m['lcode'] }}</div><div class="alt">{{ m['ts']|zaman }} · {{ m['username'] or '-' }}{% if m['note'] %} · {{ m['note'] }}{% endif %}</div></div>

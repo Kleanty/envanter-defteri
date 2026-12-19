@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Tedarikçiler</h1>
+{% for t in kayitlar %}<a class="kart link" href="{{ url_for('tedarikci_detay', tid=t['id']) }}"><div class="sat"><div><div class="ad">{{ t['name'] }}</div><div class="alt">{{ t['phone'] or '' }}{% if t['contact_person'] %} · {{ t['contact_person'] }}{% endif %} · {{ t['urun'] }} ürün</div></div>{% if t['acik'] %}<span class="rozet az">{{ t['acik'] }} açık sipariş</span>{% endif %}</div></a>
+{% else %}<div class="kart alt">Tedarikçi yok.</div>{% endfor %}
+<details><summary>+ Yeni tedarikçi</summary><form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label style="margin-top:0">Ad</label><input name="ad" required><label>İlgili kişi</label><input name="kisi"><label>Telefon</label><input name="tel" inputmode="tel"><label>Not</label><input name="not"><br><button class="btn">Kaydet</button></form></details>
+<a class="btn ikinci" href="{{ url_for('siparisler') }}">Siparişler</a>
+{% endblock %}

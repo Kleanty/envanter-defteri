@@ -7,6 +7,10 @@
 <div><label>SKU (boşsa otomatik)</label><input name="sku" value="{{ f.get('sku', u['sku'] if u else '') }}"></div></div>
 <div class="iki"><div><label>Alış fiyatı (KDV hariç)</label><input name="buy" inputmode="decimal" value="{{ f.get('buy', para_alan(u['buy_price']) if u else '') }}"></div>
 <div><label>Satış fiyatı (KDV dahil)</label><input name="sell" inputmode="decimal" value="{{ f.get('sell', para_alan(u['sell_price']) if u else '') }}"></div></div>
+<div class="iki"><div><label>Usta fiyatı (KDV dahil, isteğe bağlı)</label><input name="usta" inputmode="decimal" value="{{ f.get('usta', para_alan(u['price_usta']) if u and u['price_usta'] is not none else '') }}"></div>
+<div><label>Toptan fiyatı (KDV dahil, isteğe bağlı)</label><input name="toptan" inputmode="decimal" value="{{ f.get('toptan', para_alan(u['price_toptan']) if u and u['price_toptan'] is not none else '') }}"></div></div>
+<div class="alt" style="margin-top:6px">Kâr oranından hesapla: <input id="kar" inputmode="decimal" placeholder="%30" style="width:80px;display:inline-block"> <button type="button" class="btn ikinci kucuk" id="kar-uygula" style="display:inline-block;width:auto">Satışa yaz</button></div>
+<script>document.getElementById('kar-uygula').onclick=function(){var n=function(x){return parseFloat(String(x).replace(/\./g,'').replace(',','.'))};var a=n(document.querySelector('[name=buy]').value),k=n(document.getElementById('kar').value),v=n(document.querySelector('[name=tax]').value);if(!(a>0)||isNaN(k)||isNaN(v))return;document.querySelector('[name=sell]').value=(a*(1+k/100)*(1+v/100)).toFixed(2).replace('.',',')}</script>
 <div class="iki"><div><label>KDV %</label><input name="tax" inputmode="decimal" value="{{ f.get('tax', (u['tax_bp']/100)|round|int if u else 20) }}"></div>
 <div><label>Asgari stok (uyarı)</label><input name="min" inputmode="decimal" value="{{ f.get('min', (u['min_milli']|miktar) if u and u['min_milli'] else '') }}"></div></div>
 {% if not u %}

@@ -61,6 +61,10 @@ YAZDIRMA_KUYRUGU = """CREATE TABLE IF NOT EXISTS print_jobs(
 def gecis(c):
     """Eski veritabanlarını yeni şemaya getirir (yalnız sütun ekler; veri silinmez)."""
     c.executescript(YAZDIRMA_KUYRUGU)
+    import katalog
+    import satis
+    satis.gecis(c)
+    katalog.gecis(c)
     kolonlar = [r['name'] for r in c.execute('PRAGMA table_info(stock_movements)')]
     kul = [r['name'] for r in c.execute('PRAGMA table_info(users)')]
     if kul and 'must_change' not in kul:

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Araca göre parça bul</h1>
+<form method="get" class="kart"><label style="margin-top:0">Marka</label><input name="marka" value="{{ marka }}" list="markalar" required autocomplete="off" placeholder="Renault">
+<datalist id="markalar">{% for m in markalar %}<option value="{{ m }}">{% endfor %}</datalist>
+<div class="iki"><div><label>Model</label><input name="model" value="{{ model }}" placeholder="Clio"></div><div><label>Yıl</label><input name="yil" value="{{ yil }}" inputmode="numeric" placeholder="2012"></div></div>
+<label>Parça (isteğe bağlı)</label><input name="q" value="{{ q }}" placeholder="balata, filtre…"><br><button class="btn">Bul</button></form>
+{% if sonuc is not none %}{% for p in sonuc %}<a class="kart link" href="{{ url_for('urun_detay', pid=p['id']) }}"><div class="sat"><div><div class="ad">{{ p['name'] }}</div><div class="alt">{{ p['sku'] }}{% if p['brand'] %} · {{ p['brand'] }}{% endif %} · {{ p['sell_price']|para }}</div></div>{% if p['toplam']>0 %}<span class="rozet ok">{{ p['toplam']|miktar }}</span>{% else %}<span class="rozet bitti">Yok</span>{% endif %}</div></a>
+{% else %}<div class="kart alt">Bu araca uyumlu kayıtlı parça yok. Uyum, ürün sayfasındaki «Uyumlu araçlar» bölümünden girilir.</div>{% endfor %}{% endif %}
+{% endblock %}

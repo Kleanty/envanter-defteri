@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>{{ t['name'] }}</h1>
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label style="margin-top:0">Ad</label><input name="ad" value="{{ t['name'] }}"><label>İlgili kişi</label><input name="kisi" value="{{ t['contact_person'] or '' }}"><label>Telefon</label><input name="tel" value="{{ t['phone'] or '' }}"><label>Not</label><input name="not" value="{{ t['notes'] or '' }}"><br><button class="btn">Kaydet</button></form>
+<h2>Ürünleri</h2>{% for u in urunler %}<a class="kart link" href="{{ url_for('urun_detay', pid=u['id']) }}">{{ u['name'] }} <span class="alt">{{ u['sku'] }}</span></a>{% else %}<div class="kart alt">Bu tedarikçiye bağlı ürün yok (ürün sayfasından bağlanır).</div>{% endfor %}
+<h2>Siparişler</h2>{% for o in siparisler %}<a class="kart link" href="{{ url_for('siparis_detay', sid=o['id']) }}">{{ o['no'] }} <span class="alt">{{ o['status'] }} · {{ o['created_at']|zaman }}</span></a>{% else %}<div class="kart alt">Sipariş yok.</div>{% endfor %}
+<form method="post" onsubmit="return confirm('Tedarikçi pasife alınsın mı?')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="eylem" value="pasif"><button class="btn tehlike">Pasife al</button></form>
+{% endblock %}

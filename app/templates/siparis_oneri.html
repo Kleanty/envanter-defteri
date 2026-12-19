@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Sipariş önerisi</h1>
+<div class="alt">Asgari stoğa inen ürünler; yoldaki siparişler düşüldü. Miktar, stoğu asgarinin iki katına tamamlar. Tedarikçi seçip işaretlediklerinizi siparişe çevirin.</div>
+{% for tid, tad, satirlar in gruplar %}
+<form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><h2 style="margin-top:0">{{ tad }}</h2>
+{% if tid %}<input type="hidden" name="tedarikci" value="{{ tid }}">{% else %}<div class="alt">Bu ürünlerin tedarikçisi yok: ürün sayfasından tedarikçi bağlayın, sonra buradan sipariş verin.</div>{% endif %}
+{% for r in satirlar %}<div style="padding:8px 0;border-top:1px solid var(--cizgi)"><label class="sat" style="margin:0"><span><input type="checkbox" name="sec" value="{{ r['id'] }}" checked {{ 'disabled' if not tid }}> <b>{{ r['name'] }}</b> <span class="alt">{{ r['sku'] }} · stok {{ r['toplam']|miktar }} (asgari {{ r['min_milli']|miktar }}){% if r['yolda'] %} · yolda {{ r['yolda']|miktar }}{% endif %}</span></span></label>
+<div class="iki"><div><label>Miktar</label><input name="m{{ r['id'] }}" value="{{ r['onerilen']|miktar }}" inputmode="decimal"></div><div><label>Alış (KDV hariç)</label><input name="f{{ r['id'] }}" value="{{ para_alan(r['buy_price']) }}" inputmode="decimal"></div></div></div>{% endfor %}
+{% if tid %}<label>Not</label><input name="not"><br><button class="btn">Siparişi oluştur</button>{% endif %}</form>
+{% else %}<div class="kart alt">Şu an sipariş gerektiren ürün yok. (Asgari stok girilmemiş ürünler dahil edilmez.)</div>{% endfor %}
+{% endblock %}

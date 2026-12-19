@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block icerik %}
 <h1>Daha fazla</h1>
-<a class="kart link" href="{{ url_for('konumlar') }}">Konumlar</a>
+<a class="kart link" href="{{ url_for('siparisler') }}">Siparişler</a><a class="kart link" href="{{ url_for('tedarikciler') }}">Tedarikçiler</a><a class="kart link" href="{{ url_for('uyum_ara') }}">Araca göre parça bul</a><a class="kart link" href="{{ url_for('fisler') }}">Fişler</a><a class="kart link" href="{{ url_for('musteriler') }}">Müşteriler ve veresiye</a><a class="kart link" href="{{ url_for('konumlar') }}">Konumlar</a>
 {% if g.user['role']=='yonetici' %}<a class="kart link" href="{{ url_for('rapor') }}">Raporlar</a><a class="kart link" href="{{ url_for('ice_aktar') }}">Ürünleri dosyadan aktar</a><a class="kart link" href="{{ url_for('kullanicilar') }}">Kullanıcılar</a><a class="kart link" href="{{ url_for('ayarlar') }}">Ayarlar</a>{% endif %}
 <a class="kart link" href="{{ url_for('sifre') }}">Şifremi değiştir</a>
 <form method="post" action="{{ url_for('cikis') }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><button class="btn ikinci">Çıkış ({{ g.user['username'] }})</button></form>

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Fiş {{ f['no'] }}{% if f['status']=='iptal' %} <span class="rozet bitti">iptal</span>{% endif %}</h1>
+<div class="kart"><div class="alt">{{ f['created_at']|zaman }} · {{ f['kullanici'] or '-' }}</div>
+{% if f['kind']=='servis' %}<div class="ad">Servise: {{ f['plate'] }}{% if f['km'] %} · {{ f['km'] }} km{% endif %}</div>
+{% else %}<div class="ad">{% if f['musteri'] %}<a href="{{ url_for('musteri_detay', mid=f['customer_id']) }}">{{ f['musteri'] }}</a>{% else %}Peşin müşteri{% endif %} · {{ 'veresiye' if f['payment']=='veresiye' else 'peşin' }}</div>{% endif %}
+{% if f['note'] %}<div class="alt">{{ f['note'] }}</div>{% endif %}</div>
+<div class="kart" style="padding:4px 10px"><table>{% for l in satirlar %}<tr><td><div class="ad">{{ l['name'] }}</div><div class="alt">{{ l['sku'] }} · {{ l['konum'] }}</div></td><td class="s">{{ l['qty_milli']|miktar }} × {{ l['price']|para }}</td></tr>{% endfor %}
+<tr><td><b>Toplam (KDV dahil)</b></td><td class="s"><b>{{ f['total']|para }}</b></td></tr><tr><td class="alt">KDV</td><td class="s alt">{{ f['tax_total']|para }}</td></tr></table></div>
+{% if f['kind']=='servis' %}<div class="kart"><div class="ad">Servis Defteri</div>
+<div class="alt">{% if f['sd_status']=='eslesti' %}İş emrine işlendi.{% elif f['sd_status']=='beklemede' %}Onay bekliyor.{% elif f['sd_status'] %}Bildirilemedi.{% else %}Gönderilmedi.{% endif %} {{ f['sd_message'] or '' }}</div>
+<form method="post" action="{{ url_for('fis_gonder', sid=f['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}"><br><button class="btn ikinci kucuk">Servis Defteri'ne tekrar gönder</button></form></div>{% endif %}
+<button class="btn ikinci" onclick="window.print()">Yazdır</button>
+{% if f['status']!='iptal' %}<form method="post" action="{{ url_for('fis_iptal', sid=f['id']) }}" onsubmit="return confirm('Fiş iptal edilsin mi? Stok geri döner.')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><br><button class="btn tehlike">Fişi iptal et</button></form>{% endif %}
+<br><a class="btn ikinci" href="{{ url_for('fisler') }}">Tüm fişler</a>
+{% endblock %}

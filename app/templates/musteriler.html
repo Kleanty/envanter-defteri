@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Müşteriler</h1>
+<form method="get" class="kart"><input name="q" value="{{ q }}" placeholder="Ad veya telefon ara"></form>
+{% if toplam %}<div class="kart sat"><span>Toplam alacak</span><b class="eks">{{ toplam|para }}</b></div>{% endif %}
+{% for m in kayitlar %}<a class="kart link" href="{{ url_for('musteri_detay', mid=m['id']) }}"><div class="sat"><div><div class="ad">{{ m['name'] }}</div><div class="alt">{{ m['phone'] or '' }}</div></div>{% if m['bakiye'] %}<b class="{{ 'eks' if m['bakiye']>0 else 'art' }}">{{ m['bakiye']|para }}</b>{% endif %}</div></a>
+{% else %}<div class="kart alt">Müşteri yok.</div>{% endfor %}
+<details><summary>+ Yeni müşteri</summary><form method="post" class="kart"><input type="hidden" name="_csrf" value="{{ csrf() }}"><label style="margin-top:0">Ad</label><input name="ad" required><label>Telefon</label><input name="tel" inputmode="tel"><label>Fiyat listesi</label><select name="seviye">{% for k, ad in seviyeler %}<option value="{{ k }}">{{ ad }}</option>{% endfor %}</select><label>Not</label><input name="not"><br><button class="btn">Kaydet</button></form></details>
+{% endblock %}

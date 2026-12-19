@@ -69,3 +69,4 @@ details summary{cursor:pointer;color:var(--ana);padding:10px 0;font-weight:600}
 .iki>*{min-width:0}input[type=date]{min-width:0;width:100%}
 br + .btn, br + button{margin-top:12px}
 .iki{align-items:end}
+input[type=checkbox]{width:auto;min-height:0;margin-right:8px;transform:scale(1.25)}

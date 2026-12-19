@@ -16,6 +16,12 @@ import iceaktar
 import stok
 import yazici
 import ortam
+import katalog
+import satis
+import rotalar_katalog
+import rotalar_satis
+import rotalar_tedarik
+import servis
 
 TR = timezone(timedelta(hours=3))          # Türkiye sabit UTC+3
 
@@ -317,7 +323,9 @@ def create_app(veri_klasoru_=None, bulut=None):
         return dict(name=ad, brand=f.get('brand', '').strip() or None, sku=f.get('sku', '').strip() or None,
                     buy=para_oku(f.get('buy')), sell=para_oku(f.get('sell')), tax_bp=int(round(float(kdv) * 100)),
                     min_milli=miktar_oku(min_s) if min_s and min_s != '0' else None,
-                    notes=f.get('notes', '').strip() or None)
+                    notes=f.get('notes', '').strip() or None,
+                    usta=para_oku(f.get('usta')) if f.get('usta', '').strip() else None,
+                    toptan=para_oku(f.get('toptan')) if f.get('toptan', '').strip() else None)
 
     def kod_satirlari(f, urun_id):
         """Forma yazılan ek kodları kaydeder; ilk hatada durur."""
@@ -342,7 +350,8 @@ def create_app(veri_klasoru_=None, bulut=None):
                 konum = int(f.get('konum') or 0)
                 with stok.islem(c):
                     pid = stok.urun_ekle(c, d['name'], d['sku'], d['brand'], d['buy'], d['sell'], d['min_milli'])
-                    c.execute('UPDATE products SET tax_bp=?, notes=? WHERE id=?', (d['tax_bp'], d['notes'], pid))
+                    c.execute('UPDATE products SET tax_bp=?, notes=?, price_usta=?, price_toptan=? WHERE id=?',
+                              (d['tax_bp'], d['notes'], d['usta'], d['toptan'], pid))
                     kod_satirlari(f, pid)
                     if ilk_m:
                         stok.hareket(c, pid, konum, ilk_m, 'ilk_stok', g.user['id'], 'Ürün açılışı',
@@ -379,7 +388,9 @@ def create_app(veri_klasoru_=None, bulut=None):
             'SELECT reverses_id FROM stock_movements WHERE product_id=? AND reverses_id IS NOT NULL', (pid,))}
         birim = c.execute('SELECT name FROM units WHERE id=?', (u['unit_id'],)).fetchone()['name']
         return render_template('urun.html', u=u, stoklar=stoklar, toplam=toplam, kodlar=kodlar,
-                               hareketler=hareketler, iptal_edilen=iptal_edilen, birim=birim)
+                               hareketler=hareketler, iptal_edilen=iptal_edilen, birim=birim,
+                               muadiller=katalog.muadilleri(c, pid), uyumlar=katalog.uyumlar(c, pid),
+                               tedarikciler=c.execute('SELECT id,name FROM suppliers WHERE active=1 ORDER BY name COLLATE NOCASE').fetchall())
 
     @app.route('/urun/<int:pid>/duzenle', methods=['GET', 'POST'])
     def urun_duzenle(pid):
@@ -391,9 +402,9 @@ def create_app(veri_klasoru_=None, bulut=None):
                 with stok.islem(c):
                     try:
                         c.execute('UPDATE products SET name=?, brand=?, sku=?, buy_price=?, sell_price=?, tax_bp=?, '
-                                  'min_milli=?, notes=? WHERE id=?',
+                                  'min_milli=?, notes=?, price_usta=?, price_toptan=? WHERE id=?',
                                   (d['name'], d['brand'], d['sku'] or u['sku'], d['buy'], d['sell'], d['tax_bp'],
-                                   d['min_milli'], d['notes'], pid))
+                                   d['min_milli'], d['notes'], d['usta'], d['toptan'], pid))
                     except sqlite3.IntegrityError:
                         raise stok.StokHatasi('Bu SKU başka üründe kullanılıyor.')
                     denetle(c, 'duzenle', 'product', pid,
@@ -459,7 +470,7 @@ def create_app(veri_klasoru_=None, bulut=None):
         return render_template('islem_sec.html')
 
     GIRIS = [('giris', 'Mal girişi'), ('iade', 'Müşteri iadesi')]
-    CIKIS = [('satis', 'Satıldı'), ('ic_kullanim', 'Atölyede kullanıldı'), ('fire', 'Fire / hasar')]
+    CIKIS = [('satis', 'Satıldı'), ('ic_kullanim', 'Atölyede kullanıldı'), ('fire', 'Fire / hasar'), ('alis_iadesi', 'Tedarikçiye iade')]
 
     @app.route('/stok/<yon>', methods=['GET', 'POST'])
     def stok_islem(yon):
@@ -550,8 +561,17 @@ def create_app(veri_klasoru_=None, bulut=None):
             "SELECT * FROM (" + toplam_stok_sorgusu() + " WHERE p.active=1) t WHERE toplam>0 AND NOT EXISTS ("
             "SELECT 1 FROM stock_movements m WHERE m.product_id=t.id AND m.type='satis' AND m.ts>=?) ORDER BY toplam*avg_cost DESC LIMIT 30",
             (utc(bugun - timedelta(days=90)),)).fetchall()
+        alacak = c.execute(
+            "SELECT COALESCE(SUM(b),0) FROM (SELECT (SELECT COALESCE(SUM(total),0) FROM sales WHERE customer_id=m.id AND payment='veresiye' AND status='tamam') "
+            "- (SELECT COALESCE(SUM(amount),0) FROM payments WHERE customer_id=m.id AND status='tamam') b FROM customers m) WHERE b>0").fetchone()[0]
+        # liste fiyatı (perakende) KDV hariç, ortalama maliyetin %15'inden az kâr bırakıyorsa
+        dusuk_marj = c.execute(
+            "SELECT id, name, sku, avg_cost, sell_price, sell_price*10000.0/(10000+tax_bp) net FROM products "
+            "WHERE active=1 AND avg_cost>0 AND sell_price>0 AND sell_price*10000.0/(10000+tax_bp) < avg_cost*1.15 "
+            "ORDER BY (sell_price*10000.0/(10000+tax_bp))/avg_cost LIMIT 30").fetchall()
         return render_template('rapor.html', bas=bas, bit=bit, bugun=bugun, satir=satir, toplam=toplam, fiyatsiz=fiyatsiz,
-                               deger=deger, dusuk=dusuk, hareketsiz=hareketsiz, timedelta=timedelta)
+                               deger=deger, dusuk=dusuk, hareketsiz=hareketsiz, timedelta=timedelta, alacak=alacak,
+                               dusuk_marj=dusuk_marj)
 
     # ---------------------------------------------------------------- CSV ile ürün aktarma (yönetici)
     @app.route('/ice-aktar/ornek.csv')
@@ -717,6 +737,9 @@ def create_app(veri_klasoru_=None, bulut=None):
     @app.route('/hareket/<int:hid>/iptal', methods=['POST'])
     def hareket_iptal(hid):
         try:
+            m = db().execute('SELECT doc_type, doc_id FROM stock_movements WHERE id=?', (hid,)).fetchone()
+            if m and m['doc_type'] == 'sale':
+                raise stok.StokHatasi('Bu hareket bir fişe ait; fişin tamamı Fiş sayfasından iptal edilir.')
             stok.iptal(db(), hid, g.user['id'], request.form.get('not', '').strip() or None)
             flash('Hareket iptal edildi (ters kayıt yazıldı).', 'ok')
         except stok.StokHatasi as e:
@@ -1127,10 +1150,14 @@ def create_app(veri_klasoru_=None, bulut=None):
                  'bekleyen': c.execute("SELECT COUNT(*) FROM print_jobs WHERE status IN ('bekliyor','alindi')").fetchone()[0],
                  'hatalar': c.execute("SELECT title, message, done_at FROM print_jobs WHERE status='hata' ORDER BY id DESC LIMIT 3").fetchall(),
                  'yeni': session.pop('yeni_belirtec', None), 'adres': ayar(c, 'taban_adres') or request.host_url.rstrip('/')}
-        return render_template('ayarlar.html', a=deger, onerilen=request.host_url.rstrip('/'), bulut=app.config['BULUT'], kopru=kopru,
+        sd_adres, sd_anahtar = servis.ayarlar(c)
+        return render_template('ayarlar.html', a=deger, sd={'adres': sd_adres, 'anahtar_var': bool(sd_anahtar)}, seviyeler=satis.SEVIYELER, servis_liste=satis.seviye_bul(c, 'servis', None), onerilen=request.host_url.rstrip('/'), bulut=app.config['BULUT'], kopru=kopru,
                                win=[] if app.config['BULUT'] else yazici.win_yazicilar(),
                                aygitlar=[] if app.config['BULUT'] else yazici.aygit_listesi(), kurulumdan=kurulumdan)
 
+    rotalar_katalog.kur(app, db, urun_getir, urun_ara, denetle)
+    rotalar_tedarik.kur(app, db, para_oku, miktar_oku, urun_getir, aktif_konumlar)
+    rotalar_satis.kur(app, db, para_oku, miktar_oku, urun_ara, denetle, ayar_yaz, yonetici_gerek)
     return app
 
 

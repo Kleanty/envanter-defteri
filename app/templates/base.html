@@ -14,7 +14,7 @@
   </form>
   <div class="masaustu">
     <a href="{{ url_for('panel') }}">Panel</a><a href="{{ url_for('urunler') }}">Ürünler</a>
-    <a href="{{ url_for('islem_sec') }}">+ İşlem</a><a href="{{ url_for('hareketler') }}">Hareketler</a>
+    <a href="{{ url_for('satis_sepeti') }}">Satış</a><a href="{{ url_for('islem_sec') }}">+ İşlem</a><a href="{{ url_for('hareketler') }}">Hareketler</a>
     <a href="{{ url_for('konumlar') }}">Konumlar</a><a href="{{ url_for('daha') }}">Daha fazla</a>
   </div>
 </div>
@@ -30,7 +30,7 @@
   <a href="{{ url_for('urunler') }}" class="{{ 'on' if ep in ('urunler','urun_detay','urun_yeni','urun_duzenle') }}"><b>☰</b>Ürünler</a>
   <a href="{{ url_for('islem_sec') }}" class="arti"><b>+</b>İşlem</a>
   <a href="{{ url_for('hareketler') }}" class="{{ 'on' if ep=='hareketler' }}"><b>⇅</b>Hareketler</a>
-  <a href="{{ url_for('daha') }}" class="{{ 'on' if ep in ('daha','konumlar','kullanicilar','ayarlar','sifre') }}"><b>⋯</b>Daha fazla</a>
+  <a href="{{ url_for('daha') }}" class="{{ 'on' if ep in ('daha','konumlar','kullanicilar','ayarlar','sifre','fisler','fis_detay','musteriler','musteri_detay') }}"><b>⋯</b>Daha fazla</a>
 </nav>
 {% endif %}
 <script>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>{{ 'Servise parça ver' if s.tur=='servis' else 'Satış' }}</h1>
+<form method="post" action="{{ url_for('satis_sepeti') }}" id="sepet">
+<input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="i" value=""><input type="hidden" name="pid" value="">
+<div class="cip" style="margin-bottom:10px"><label><input type="radio" name="tur" value="tezgah" {{ 'checked' if s.tur!='servis' }} onchange="this.form.submit()"><span>Tezgâh satışı</span></label><label><input type="radio" name="tur" value="servis" {{ 'checked' if s.tur=='servis' }} onchange="this.form.submit()"><span>Servise (araca)</span></label></div>
+<div class="kart"><label style="margin-top:0">Ürünü okutun veya yazın</label>
+<div class="sat" style="gap:8px"><input name="q" autofocus autocomplete="off" placeholder="Barkod, kod veya ürün adı" value=""><button class="btn ara-btn" name="eylem" value="ekle">Ekle</button></div></div>
+{% if q %}<div class="kart"><div class="alt" style="margin-bottom:6px">«{{ q }}» için bulunanlar:</div>
+{% for p in sonuc %}<div class="sat" style="padding:6px 0;border-top:1px solid var(--cizgi)"><div><div class="ad">{{ p['name'] }}</div><div class="alt">{{ p['sku'] }}{% if p['brand'] %} · {{ p['brand'] }}{% endif %} · stok {{ p['toplam']|miktar }} · {{ p['sell_price']|para }}</div></div><button class="btn kucuk" name="eylem" value="sec" onclick="this.form.pid.value={{ p['id'] }}">Ekle</button></div>{% else %}<div class="alt">Bulunamadı.</div>{% endfor %}</div>{% endif %}
+{% if satirlar %}
+<div class="kart" style="padding:4px 10px">
+{% for l in satirlar %}<div style="padding:10px 0;{{ 'border-top:1px solid var(--cizgi)' if not loop.first }}">
+<div class="sat"><div><div class="ad">{{ l.u['name'] }}</div><div class="alt">{{ l.u['sku'] }} · stok {{ l.u['stok']|miktar }}{% if l.yetmez %} · <b class="eks">stok yetmiyor</b>{% endif %}</div></div><button class="sil" name="eylem" value="sil" onclick="this.form.i.value={{ l.i }}" title="Satırı sil">✕</button></div>
+{% for m in l.muadil %}<div class="sat alt" style="padding:4px 0"><span>Muadil: <b>{{ m['name'] }}</b> · stok {{ m['toplam']|miktar }} · {{ m['sell_price']|para }}</span><button class="btn kucuk ikinci" name="eylem" value="degistir" onclick="this.form.i.value={{ l.i }};this.form.pid.value={{ m['id'] }}">Değiştir</button></div>{% endfor %}
+<div class="iki"><div><label>Miktar ({{ l.u['birim'] }})</label><input name="m{{ l.i }}" value="{{ l.milli|miktar }}" inputmode="decimal"></div><div><label>Birim fiyat (KDV dahil)</label><input name="f{{ l.i }}" value="{{ para_alan(l.fiyat) }}" inputmode="decimal"></div></div>
+{% if l.zarar %}<div class="alt"><b class="eks">Maliyetin altında!</b> Bu fiyat ortalama alış maliyetinin (KDV hariç) altında.</div>{% endif %}<div class="alt" style="text-align:right">Tutar: <b>{{ l.tutar|para }}</b></div></div>{% endfor %}</div>
+<div class="alt" style="text-align:right">Fiyat listesi: {{ seviye }}</div><div class="kart sat"><span class="ad">Toplam</span><span class="ad" style="font-size:1.4rem">{{ toplam|para }}</span></div>
+{% if s.tur=='servis' %}
+<div class="kart"><label style="margin-top:0">Plaka</label><input name="plaka" value="{{ s.plaka }}" placeholder="34 ABC 123" autocomplete="off" style="text-transform:uppercase">
+<label>Kilometre (isteğe bağlı; Servis Defteri'ndeki iş emriyle eşleşmeyi güvenli yapar)</label><input name="km" value="{{ s.km }}" inputmode="numeric">
+{% if not sd_hazir %}<p class="alt">Servis Defteri bağlantısı kurulmamış: parça stoktan düşer ama iş emrine bildirilmez (Ayarlar → Servis Defteri).</p>{% endif %}</div>
+{% else %}
+<div class="kart"><label style="margin-top:0">Müşteri (isteğe bağlı)</label><select name="musteri"><option value="0">Peşin müşteri</option>{% for m in musteriler %}<option value="{{ m['id'] }}" {{ 'selected' if s.musteri==m['id'] }}>{{ m['name'] }}</option>{% endfor %}</select>
+<div class="cip" style="margin-top:10px"><label><input type="radio" name="odeme" value="pesin" {{ 'checked' if s.odeme!='veresiye' }}><span>Peşin</span></label><label><input type="radio" name="odeme" value="veresiye" {{ 'checked' if s.odeme=='veresiye' }}><span>Veresiye</span></label></div>
+<a class="alt" href="{{ url_for('musteriler') }}">Yeni müşteri ekle</a></div>
+{% endif %}
+<details><summary>Not ekle</summary><input name="not" value="{{ s['not'] }}"></details><br>
+<button class="btn" name="eylem" value="tamamla">{{ 'Parçaları ver' if s.tur=='servis' else 'Satışı tamamla' }}</button>
+<button class="btn ikinci" name="eylem" value="temizle" style="margin-top:10px" onclick="return confirm('Sepet boşaltılsın mı?')">Sepeti boşalt</button>
+{% endif %}
+</form>
+{% endblock %}

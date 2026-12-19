@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Siparişler</h1>
+<a class="btn" href="{{ url_for('siparis_oneri') }}">Kritik stoktan sipariş hazırla{% if oneri_sayisi %} ({{ oneri_sayisi }} ürün){% endif %}</a><br>
+{% for o in kayitlar %}<a class="kart link" href="{{ url_for('siparis_detay', sid=o['id']) }}"><div class="sat"><div><div class="ad">{{ o['no'] }} · {{ o['tedarikci'] }}</div><div class="alt">{{ o['created_at']|zaman }} · {{ o['kalem'] }} kalem</div></div><span class="rozet {{ 'az' if o['status'] in ('acik','kismen') else ('bitti' if o['status']=='iptal' else 'ok') }}">{{ {'acik':'bekliyor','kismen':'kısmen geldi','tamam':'tamam','iptal':'iptal','taslak':'taslak'}[o['status']] }}</span></div></a>
+{% else %}<div class="kart alt">Sipariş yok.</div>{% endfor %}
+<a class="btn ikinci" href="{{ url_for('tedarikciler') }}">Tedarikçiler</a>
+{% endblock %}

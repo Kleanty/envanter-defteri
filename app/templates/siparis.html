@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Sipariş {{ o['no'] }}</h1>
+<div class="kart"><div class="ad">{{ o['tedarikci'] }}{% if o['phone'] %} · {{ o['phone'] }}{% endif %}</div><div class="alt">{{ o['created_at']|zaman }} · {{ {'acik':'bekliyor','kismen':'kısmen geldi','tamam':'tamamlandı','iptal':'iptal','taslak':'taslak'}[o['status']] }}</div>{% if o['note'] %}<div class="alt">{{ o['note'] }}</div>{% endif %}</div>
+{% set kabul = o['status'] in ('acik','kismen') %}
+<form method="post" action="{{ url_for('siparis_kabul', sid=o['id']) }}"><input type="hidden" name="_csrf" value="{{ csrf() }}">
+{% for s in satirlar %}<div class="kart"><div class="ad">{{ s['name'] }}</div><div class="alt">{{ s['sku'] }} · sipariş {{ s['qty_milli']|miktar }} · gelen {{ s['gelen']|miktar }} · alış {{ s['price']|para }}</div>
+{% if kabul and s['gelen'] < s['qty_milli'] %}<div class="iki"><div><label>Gelen miktar</label><input name="m{{ s['id'] }}" value="{{ (s['qty_milli']-s['gelen'])|miktar }}" inputmode="decimal"></div><div><label>Alış (KDV hariç)</label><input name="f{{ s['id'] }}" value="{{ para_alan(s['price']) }}" inputmode="decimal"></div></div>
+<label>Konum</label><select name="k{{ s['id'] }}">{% for k in konumlar %}<option value="{{ k['id'] }}" {{ 'selected' if k['id']==s['konum'] }}>{{ k['code'] }}</option>{% endfor %}</select>{% endif %}</div>{% endfor %}
+{% if kabul %}<label>Not (irsaliye no vb.)</label><input name="not"><br><button class="btn">Mal kabul et</button>{% endif %}</form>
+<details><summary>Tedarikçiye gönderilecek metin</summary><textarea rows="8" readonly onclick="this.select()">{{ metin }}</textarea></details>
+{% if kabuller %}<h2>Mal kabuller</h2>{% for k in kabuller %}<div class="kart alt">{{ k['no'] }} · {{ k['created_at']|zaman }}{% if k['note'] %} · {{ k['note'] }}{% endif %}</div>{% endfor %}{% endif %}
+{% if kabul %}<form method="post" action="{{ url_for('siparis_iptal', sid=o['id']) }}" onsubmit="return confirm('Sipariş kapatılsın mı?')"><input type="hidden" name="_csrf" value="{{ csrf() }}"><br><button class="btn tehlike">{{ 'Kalanı beklemeyi bırak' if o['status']=='kismen' else 'Siparişi iptal et' }}</button></form>{% endif %}
+<br><a class="btn ikinci" href="{{ url_for('siparisler') }}">Tüm siparişler</a>
+{% endblock %}

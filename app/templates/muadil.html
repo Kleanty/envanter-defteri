@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block icerik %}
+<h1>Muadil ekle</h1>
+<div class="kart"><div class="ad">{{ u['name'] }}</div><div class="alt">{{ u['sku'] }} ile yerine kullanılabilen ürünü bulun.</div></div>
+<form method="get" class="kart"><label style="margin-top:0">Ürünü okutun veya yazın</label><input name="q" value="{{ q }}" autofocus autocomplete="off" placeholder="Barkod, kod veya ad"><br><button class="btn">Ara</button></form>
+{% for p in sonuc %}<form method="post" class="kart sat"><input type="hidden" name="_csrf" value="{{ csrf() }}"><input type="hidden" name="hedef" value="{{ p['id'] }}"><div><div class="ad">{{ p['name'] }}</div><div class="alt">{{ p['sku'] }}{% if p['brand'] %} · {{ p['brand'] }}{% endif %} · stok {{ p['toplam']|miktar }}</div></div><button class="btn kucuk">Muadil yap</button></form>
+{% else %}{% if q %}<div class="kart alt">Bulunamadı.</div>{% endif %}{% endfor %}
+<a class="btn ikinci" href="{{ url_for('urun_detay', pid=u['id']) }}">Geri</a>
+{% endblock %}
